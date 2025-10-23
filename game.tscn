@@ -1,0 +1,91 @@
+[gd_scene load_steps=11 format=3 uid="uid://xxeas6hlsxqq"]
+
+[ext_resource type="Script" uid="uid://bp7bdjcwq86w6" path="res://Scripts/game_manager.gd" id="1_ebmjs"]
+[ext_resource type="Script" uid="uid://dxbsq623q6wkk" path="res://Scripts/multiplayer_spawner.gd" id="2_qxrlw"]
+[ext_resource type="Texture2D" uid="uid://cjc1na6sniypd" path="res://GridTextures/256x256/Gray/Prototype_Grid_Gray_03-256x256.png" id="3_3dryh"]
+[ext_resource type="Script" uid="uid://b1te2lhllrhjc" path="res://Scripts/player_controller.gd" id="3_wrm1d"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_qxrlw"]
+sky_top_color = Color(0.408981, 0.574233, 0.736042, 1)
+sky_horizon_color = Color(0.75533, 0.788893, 0.820346, 1)
+ground_horizon_color = Color(0.75533, 0.788893, 0.820346, 1)
+
+[sub_resource type="Sky" id="Sky_wrm1d"]
+sky_material = SubResource("ProceduralSkyMaterial_qxrlw")
+
+[sub_resource type="Environment" id="Environment_3dryh"]
+background_mode = 1
+background_color = Color(0.525115, 0.402424, 0.72769, 1)
+sky = SubResource("Sky_wrm1d")
+ambient_light_color = Color(0.949561, 0.414564, 0.621493, 1)
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_i6g32"]
+vertices = PackedVector3Array(-99.5, -0.0999999, -99.5, -99.5, -0.0999999, 99.5, 99.5, -0.0999999, 99.5, 99.5, -0.0999999, -99.5)
+polygons = [PackedInt32Array(3, 2, 0), PackedInt32Array(0, 2, 1)]
+geometry_collision_mask = 4294901761
+cell_height = 0.2
+agent_height = 0.2
+agent_max_climb = 0.2
+
+[sub_resource type="BoxMesh" id="BoxMesh_wrm1d"]
+size = Vector3(200, 1, 200)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wowpa"]
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3_3dryh")
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[node name="Game" type="Node3D"]
+script = ExtResource("1_ebmjs")
+
+[node name="PlayerController" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.642788, 0.766044, 0, -0.766044, 0.642788, 0, 6, 4.5)
+projection = 1
+fov = 80.0
+size = 5.415
+near = 0.005
+script = ExtResource("3_wrm1d")
+metadata/_custom_type_script = "uid://b1te2lhllrhjc"
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.329195, -0.624023, 0.708678, 0.329848, 0.627237, 0.705531, -0.884777, 0.466014, -0.000650346, 0, 0, 0)
+light_color = Color(0.93158, 0.925618, 0.803342, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_3dryh")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0169828, 0)
+navigation_mesh = SubResource("NavigationMesh_i6g32")
+
+[node name="Floor" type="CSGMesh3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+mesh = SubResource("BoxMesh_wrm1d")
+material = SubResource("StandardMaterial3D_wowpa")
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="Point1" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 5)
+
+[node name="Point2" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 5)
+
+[node name="Point3" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -5)
+
+[node name="Point4" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -5)
+
+[node name="Projectile_spawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("uid://bex53wg15l5uk")
+spawn_path = NodePath(".")
+
+[node name="character_spawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("uid://c0g2oe5d0py77")
+spawn_path = NodePath(".")
+script = ExtResource("2_qxrlw")

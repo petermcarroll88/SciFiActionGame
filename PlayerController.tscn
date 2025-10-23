@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://chg3l0r0lk7j3"]
+
+[ext_resource type="Script" uid="uid://b1te2lhllrhjc" path="res://Scripts/player_controller.gd" id="1_3dbmw"]
+
+[node name="PlayerController" type="Camera3D"]
+script = ExtResource("1_3dbmw")

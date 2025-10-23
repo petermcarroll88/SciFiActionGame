@@ -1,0 +1,73 @@
+[gd_scene load_steps=12 format=3 uid="uid://bex53wg15l5uk"]
+
+[ext_resource type="Script" uid="uid://dhpytlx8kvyu0" path="res://Scripts/projectile.gd" id="1_yr2qt"]
+[ext_resource type="Texture2D" uid="uid://cyr41l4w3xd62" path="res://ParticleTextures/addons/kenney_particle_pack/trace_07.png" id="2_d4467"]
+[ext_resource type="Texture2D" uid="uid://diqbphno5n0to" path="res://ParticleTextures/addons/kenney_particle_pack/circle_03.png" id="2_tl4hk"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tl4hk"]
+transparency = 1
+blend_mode = 1
+vertex_color_use_as_albedo = true
+albedo_color = Color(8.18223e-07, 0.610262, 0.0460824, 1)
+albedo_texture = ExtResource("2_d4467")
+normal_scale = 3.39
+uv1_scale = Vector3(1, 0.8, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_d4467"]
+material = SubResource("StandardMaterial3D_tl4hk")
+size = Vector2(1, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d4467"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_tl4hk")
+emission = Color(0.236287, 0.870327, 0.954074, 1)
+emission_energy_multiplier = 2.01
+
+[sub_resource type="Curve" id="Curve_e1077"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.809859, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.606742), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_cgh1o"]
+curve = SubResource("Curve_e1077")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_cu5m1"]
+gravity = Vector3(0, 0, 0)
+scale_min = 3.0
+scale_max = 3.0
+scale_curve = SubResource("CurveTexture_cgh1o")
+
+[sub_resource type="QuadMesh" id="QuadMesh_rsyq6"]
+size = Vector2(5, 5)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_yr2qt"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation:y")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+
+[node name="Projectile" type="Node3D"]
+script = ExtResource("1_yr2qt")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, -4.36927e-08, -0.999576)
+mesh = SubResource("QuadMesh_d4467")
+skeleton = NodePath("")
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="."]
+visible = false
+material_override = SubResource("StandardMaterial3D_d4467")
+amount = 1
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_cu5m1")
+draw_pass_1 = SubResource("QuadMesh_rsyq6")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_yr2qt")
+
+[node name="Tip" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.22789)
