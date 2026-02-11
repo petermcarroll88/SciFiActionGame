@@ -1,0 +1,194 @@
+[gd_scene load_steps=5 format=3 uid="uid://cdb1fcfkua84s"]
+
+[ext_resource type="PackedScene" uid="uid://b6w80v81p24p3" path="res://Scenes/player_slot.tscn" id="1_1rerr"]
+[ext_resource type="Script" uid="uid://dxgu3agna5jpi" path="res://Scripts/menu_manager.gd" id="1_cayip"]
+[ext_resource type="Script" uid="uid://xq7ylvosm70v" path="res://Scripts/main_menu.gd" id="1_xhh6f"]
+[ext_resource type="Script" uid="uid://dtjt6kqxpvkhc" path="res://Scripts/lobby_menu.gd" id="3_158mb"]
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cayip")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="Panel" parent="CanvasLayer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -202.0
+offset_top = -157.0
+offset_right = 209.0
+offset_bottom = 159.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainMenu" type="Control" parent="CanvasLayer/Panel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -206.5
+offset_top = -158.0
+offset_right = 206.5
+offset_bottom = 158.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_xhh6f")
+
+[node name="UsernameInput" type="LineEdit" parent="CanvasLayer/Panel/MainMenu"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -119.5
+offset_top = 43.0
+offset_right = 135.5
+offset_bottom = 74.0
+grow_horizontal = 2
+placeholder_text = "Enter Username..."
+alignment = 1
+
+[node name="IpInput" type="LineEdit" parent="CanvasLayer/Panel/MainMenu"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -119.5
+offset_top = 82.0
+offset_right = 135.5
+offset_bottom = 113.0
+grow_horizontal = 2
+text = "localhost"
+alignment = 1
+
+[node name="PortInput" type="LineEdit" parent="CanvasLayer/Panel/MainMenu"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -119.5
+offset_top = 121.0
+offset_right = 135.5
+offset_bottom = 152.0
+grow_horizontal = 2
+text = "8080"
+alignment = 1
+
+[node name="CreateLobby" type="Button" parent="CanvasLayer/Panel/MainMenu"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.013
+offset_left = -80.5
+offset_top = 175.0
+offset_right = 86.5
+offset_bottom = 201.892
+grow_horizontal = 2
+text = "Create Lobby"
+
+[node name="JoinLobby" type="Button" parent="CanvasLayer/Panel/MainMenu"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.013
+offset_left = -80.5
+offset_top = 210.0
+offset_right = 86.5
+offset_bottom = 236.892
+grow_horizontal = 2
+text = "Join Lobby
+"
+
+[node name="LobbyMenu" type="Control" parent="CanvasLayer/Panel"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -206.5
+offset_top = -158.0
+offset_right = 206.5
+offset_bottom = 158.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_158mb")
+
+[node name="PlayerSlotList" type="VBoxContainer" parent="CanvasLayer/Panel/LobbyMenu"]
+layout_mode = 0
+offset_top = 1.0
+offset_right = 256.0
+offset_bottom = 316.0
+
+[node name="PlayerSlot" parent="CanvasLayer/Panel/LobbyMenu/PlayerSlotList" instance=ExtResource("1_1rerr")]
+visible = false
+custom_minimum_size = Vector2(256, 41)
+layout_mode = 2
+
+[node name="PlayerSlot2" parent="CanvasLayer/Panel/LobbyMenu/PlayerSlotList" instance=ExtResource("1_1rerr")]
+visible = false
+custom_minimum_size = Vector2(256, 41)
+layout_mode = 2
+
+[node name="PlayerSlot3" parent="CanvasLayer/Panel/LobbyMenu/PlayerSlotList" instance=ExtResource("1_1rerr")]
+visible = false
+custom_minimum_size = Vector2(256, 41)
+layout_mode = 2
+
+[node name="PlayerSlot4" parent="CanvasLayer/Panel/LobbyMenu/PlayerSlotList" instance=ExtResource("1_1rerr")]
+visible = false
+custom_minimum_size = Vector2(256, 41)
+layout_mode = 2
+
+[node name="PlayerSlot5" parent="CanvasLayer/Panel/LobbyMenu/PlayerSlotList" instance=ExtResource("1_1rerr")]
+visible = false
+custom_minimum_size = Vector2(256, 41)
+layout_mode = 2
+
+[node name="PlayerSlot6" parent="CanvasLayer/Panel/LobbyMenu/PlayerSlotList" instance=ExtResource("1_1rerr")]
+visible = false
+custom_minimum_size = Vector2(256, 41)
+layout_mode = 2
+
+[node name="PlayerSlot7" parent="CanvasLayer/Panel/LobbyMenu/PlayerSlotList" instance=ExtResource("1_1rerr")]
+visible = false
+custom_minimum_size = Vector2(254, 41)
+layout_mode = 2
+
+[node name="LeaveLobby" type="Button" parent="CanvasLayer/Panel/LobbyMenu"]
+layout_mode = 0
+offset_left = 279.0
+offset_top = 182.0
+offset_right = 380.0
+offset_bottom = 223.0
+text = "Leave Lobby"
+
+[node name="StartGame" type="Button" parent="CanvasLayer/Panel/LobbyMenu"]
+layout_mode = 0
+offset_left = 279.0
+offset_top = 230.0
+offset_right = 384.0
+offset_bottom = 271.0
+text = "Start Game"
+
+[node name="LobbyUpdateTimer" type="Timer" parent="CanvasLayer/Panel/LobbyMenu"]
+wait_time = 0.1
+autostart = true
+
+[connection signal="pressed" from="CanvasLayer/Panel/MainMenu/CreateLobby" to="CanvasLayer/Panel/MainMenu" method="_on_create_lobby_pressed"]
+[connection signal="pressed" from="CanvasLayer/Panel/MainMenu/JoinLobby" to="CanvasLayer/Panel/MainMenu" method="_on_join_lobby_pressed"]
+[connection signal="pressed" from="CanvasLayer/Panel/LobbyMenu/LeaveLobby" to="CanvasLayer/Panel/LobbyMenu" method="_on_leave_lobby_pressed"]
+[connection signal="pressed" from="CanvasLayer/Panel/LobbyMenu/StartGame" to="CanvasLayer/Panel/LobbyMenu" method="_on_start_game_pressed"]
+[connection signal="timeout" from="CanvasLayer/Panel/LobbyMenu/LobbyUpdateTimer" to="CanvasLayer/Panel/LobbyMenu" method="update_ui"]

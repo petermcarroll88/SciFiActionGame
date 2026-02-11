@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://b8mmns6q6l0i"]
+
+[ext_resource type="Script" uid="uid://dusl6yqsu2b0f" path="res://Scripts/attribute_handler.gd" id="1_a51nh"]
+
+[node name="AttributeHandler" type="Node"]
+script = ExtResource("1_a51nh")

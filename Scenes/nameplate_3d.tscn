@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://c77bekxmjjol8"]
+
+[ext_resource type="Script" uid="uid://bj8iuop7fjspr" path="res://Scripts/nameplate3D.gd" id="1_f8r1c"]
+
+[node name="Nameplate3D" type="Node"]
+script = ExtResource("1_f8r1c")

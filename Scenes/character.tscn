@@ -1,0 +1,53 @@
+[gd_scene load_steps=9 format=3 uid="uid://bvf1q8hvqk0ih"]
+
+[ext_resource type="PackedScene" uid="uid://ddcyqe7t0xg4n" path="res://Scenes/spaceman.tscn" id="1_lkv7d"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_lkv7d"]
+animation = &"RifleRun"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ushfy"]
+animation = &"RifleRunBackwards"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_owm7s"]
+animation = &"RifleAimingIdle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nytcm"]
+animation = &"StrafeForward"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ejsiy"]
+animation = &"StrafeBackwards"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_2mse5"]
+blend_point_0/node = SubResource("AnimationNodeAnimation_lkv7d")
+blend_point_0/pos = Vector2(0, 1)
+blend_point_1/node = SubResource("AnimationNodeAnimation_ushfy")
+blend_point_1/pos = Vector2(0, -1)
+blend_point_2/node = SubResource("AnimationNodeAnimation_owm7s")
+blend_point_2/pos = Vector2(0, 0)
+blend_point_3/node = SubResource("AnimationNodeAnimation_nytcm")
+blend_point_3/pos = Vector2(1, 0)
+blend_point_4/node = SubResource("AnimationNodeAnimation_ejsiy")
+blend_point_4/pos = Vector2(-1, 0)
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_reotu"]
+graph_offset = Vector2(50.6048, 64.4801)
+nodes/Locomotion/node = SubResource("AnimationNodeBlendSpace2D_2mse5")
+nodes/Locomotion/position = Vector2(786.095, 160.359)
+nodes/output/position = Vector2(1320, 80)
+node_connections = [&"output", 0, &"Locomotion"]
+
+[node name="Character" type="Node3D"]
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../SpacemanNoSuitTPosedMixamoAnimated")
+tree_root = SubResource("AnimationNodeBlendTree_reotu")
+anim_player = NodePath("../SpacemanNoSuitTPosedMixamoAnimated/AnimationPlayer")
+parameters/Locomotion/blend_position = Vector2(0, 0)
+
+[node name="SpacemanNoSuitTPosedMixamoAnimated" parent="." instance=ExtResource("1_lkv7d")]
+transform = Transform3D(0.28, 0, 0, 0, 0.28, 0, 0, 0, 0.28, -0.0150807, 0, -0.00116709)
+
+[node name="BoneAttachment3D" parent="SpacemanNoSuitTPosedMixamoAnimated/Armature/Skeleton3D" index="1"]
+transform = Transform3D(-0.735658, 0.59743, -0.319193, 0.0858134, -0.385236, -0.918819, -0.671896, -0.703328, 0.232134, 95.4051, 64.3938, -442.648)
+
+[editable path="SpacemanNoSuitTPosedMixamoAnimated"]

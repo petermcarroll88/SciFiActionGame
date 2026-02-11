@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TEMPLATE="$1"
+shift
+PROMPT_FILE="$(mktemp)"
+
+cp "codex/templates/$TEMPLATE" "$PROMPT_FILE"
+
+# Replace placeholders from KEY=VALUE args
+for kv in "$@"; do
+ key="${kv%%=*}"
+ val="${kv#*=}"
+ # Escape for sed
+ val_escaped="$(printf '%s' "$val" | sed 's/[\/&]/\\&/g')"
+ sed -i "s|<$key>|$val_escaped|g" "$PROMPT_FILE"
+done
+
+cat "$PROMPT_FILE"
+echo
+echo "---- Running Codex (full-auto) ----"
+codex exec --full-auto "$(cat "$PROMPT_FILE")"

@@ -1,0 +1,36 @@
+[gd_scene load_steps=2 format=3 uid="uid://d1x0hbxj4bar0"]
+
+[ext_resource type="Script" path="res://Scripts/health_bar.gd" id="1_2x8l7"]
+
+[node name="HealthBar" type="MarginContainer"]
+script = ExtResource("1_2x8l7")
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="."]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+alignment = 1
+
+[node name="NameLabel" type="Label" parent="VBox"]
+horizontal_alignment = 1
+vertical_alignment = 1
+text = ""
+unique_name_in_owner = true
+
+[node name="Bar" type="TextureProgressBar" parent="VBox"]
+min_value = 0.0
+max_value = 100.0
+value = 100.0
+size_flags_horizontal = 3
+size_flags_vertical = 0
+custom_minimum_size = Vector2(0, 12)
+unique_name_in_owner = true

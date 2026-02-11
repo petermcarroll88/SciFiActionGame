@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/item_def.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = "plasma_rifle"
+display_name = "Plasma Rifle"
+description = "Standard issue rifle with stable energy output."
+stackable = false
+equip_slot = "Weapon"
+stat_add = {
+"damage": 12.0
+}

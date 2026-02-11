@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3 uid="uid://dshxu0uqnkqbe"]
+
+[ext_resource type="PackedScene" uid="uid://6ihye6ygkjf8" path="res://BlenderFiles/SciFiGameAssets/LazerRifle.blend" id="1_ynulj"]
+
+[node name="rifle" type="Node3D"]
+
+[node name="LazerRifle" parent="." instance=ExtResource("1_ynulj")]
+
+[node name="Muzzle" type="Marker3D" parent="LazerRifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.101922, -0.64681)

@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3 uid="uid://blhyn68lw0043"]
+
+[ext_resource type="Script" uid="uid://62baa4axen66" path="res://Scripts/SceneManager.gd" id="1_8gbba"]
+[ext_resource type="Script" uid="uid://b35qf0h56qcp" path="res://Scripts/network_manager.gd" id="1_jjgbg"]
+[ext_resource type="PackedScene" uid="uid://cdb1fcfkua84s" path="res://Scenes/menu.tscn" id="2_bo1nx"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_8gbba")
+
+[node name="NetworkManager" type="Node" parent="."]
+script = ExtResource("1_jjgbg")
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="NetworkManager"]
+_spawnable_scenes = PackedStringArray("uid://bamfkdn8on0hg")
+spawn_path = NodePath(".")
+
+[node name="Menu" parent="NetworkManager" instance=ExtResource("2_bo1nx")]

@@ -1,0 +1,129 @@
+[gd_scene load_steps=9 format=3 uid="uid://btk8o0xq4wfij"]
+
+[ext_resource type="Texture2D" uid="uid://c2upu35eeeouo" path="res://UI BackgroundTextures/PlayerStatBlockFlipped.png" id="1_qipxh"]
+[ext_resource type="Texture2D" uid="uid://dcgqvsr1rble2" path="res://UI BackgroundTextures/MediumSquareBox.png" id="2_46yqn"]
+[ext_resource type="Texture2D" uid="uid://ckxvn80bc8out" path="res://UI BackgroundTextures/ActionBar5Buttons.png" id="3_vi3dy"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_dxtgh"]
+texture = ExtResource("1_qipxh")
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_qipxh"]
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_46yqn"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_jbpjp"]
+texture = ExtResource("2_46yqn")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_uflt7"]
+texture = ExtResource("3_vi3dy")
+
+[node name="PlayerUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -231.0
+offset_top = -141.0
+offset_right = 309.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxTexture_dxtgh")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 66.0
+offset_top = -118.0
+offset_right = 258.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 13
+
+[node name="HealthBar" type="ProgressBar" parent="Panel/VBoxContainer"]
+custom_minimum_size = Vector2(14.86, 0)
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_styles/background = SubResource("StyleBoxLine_qipxh")
+theme_override_styles/fill = SubResource("StyleBoxLine_46yqn")
+
+[node name="ManaBar" type="ProgressBar" parent="Panel/VBoxContainer"]
+custom_minimum_size = Vector2(16.635, 0)
+layout_mode = 2
+size_flags_vertical = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="Panel/VBoxContainer"]
+custom_minimum_size = Vector2(16.635, 0)
+layout_mode = 2
+size_flags_vertical = 1
+
+[node name="PartyProfiles" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.335
+anchor_right = 0.187
+anchor_bottom = 0.79
+offset_left = 8.0
+offset_top = -241.2
+offset_right = -74.36
+offset_bottom = -271.8
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_jbpjp")
+
+[node name="ActionBar" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -199.0
+offset_top = -99.0
+offset_right = 86.0
+offset_bottom = -49.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxTexture_uflt7")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="ActionBar"]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 8.0
+offset_right = 279.0
+offset_bottom = 45.0
+theme_override_constants/separation = 18
+
+[node name="Ability1" type="Button" parent="ActionBar/HBoxContainer"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+
+[node name="Ability2" type="Button" parent="ActionBar/HBoxContainer"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+
+[node name="Ability3" type="Button" parent="ActionBar/HBoxContainer"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+
+[node name="Ability4" type="Button" parent="ActionBar/HBoxContainer"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+
+[node name="Ability5" type="Button" parent="ActionBar/HBoxContainer"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2

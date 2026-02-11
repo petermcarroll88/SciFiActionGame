@@ -1,0 +1,159 @@
+[gd_scene load_steps=3 format=3 uid="uid://b2g2n5f1u1ui0"]
+
+[ext_resource type="Script" uid="uid://xaeo8v7s42k" path="res://Scripts/game_ui.gd" id="1_gameui"]
+[ext_resource type="PackedScene" uid="uid://btk8o0xq4wfij" path="res://Scenes/player_ui.tscn" id="2_playerui"]
+
+[node name="GameUI" type="CanvasLayer"]
+script = ExtResource("1_gameui")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="HUD" type="Control" parent="Root"]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="PlayerUI" parent="Root/HUD" instance=ExtResource("2_playerui")]
+layout_mode = 1
+
+[node name="InventoryPanel" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+anchor_left = 0.04
+anchor_top = 0.08
+anchor_right = 0.52
+anchor_bottom = 0.9
+
+[node name="InventoryMargin" type="MarginContainer" parent="Root/InventoryPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="InventoryVBox" type="VBoxContainer" parent="Root/InventoryPanel/InventoryMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="InventoryTitle" type="Label" parent="Root/InventoryPanel/InventoryMargin/InventoryVBox"]
+layout_mode = 2
+text = "Inventory (Drag and Drop)"
+
+[node name="InventoryGrid" type="GridContainer" parent="Root/InventoryPanel/InventoryMargin/InventoryVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+columns = 5
+
+[node name="InventoryDescription" type="RichTextLabel" parent="Root/InventoryPanel/InventoryMargin/InventoryVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Select an item slot for details."
+fit_content = true
+scroll_active = false
+
+[node name="CharacterPanel" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+anchor_left = 0.54
+anchor_top = 0.08
+anchor_right = 0.96
+anchor_bottom = 0.9
+
+[node name="CharacterMargin" type="MarginContainer" parent="Root/CharacterPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="CharacterVBox" type="VBoxContainer" parent="Root/CharacterPanel/CharacterMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="CharacterTitle" type="Label" parent="Root/CharacterPanel/CharacterMargin/CharacterVBox"]
+layout_mode = 2
+text = "Character Details"
+
+[node name="CharacterStats" type="RichTextLabel" parent="Root/CharacterPanel/CharacterMargin/CharacterVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+fit_content = true
+scroll_active = false
+
+[node name="CharacterGrid" type="GridContainer" parent="Root/CharacterPanel/CharacterMargin/CharacterVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+columns = 2
+
+[node name="CharacterDescription" type="RichTextLabel" parent="Root/CharacterPanel/CharacterMargin/CharacterVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Select an equipment slot for details."
+fit_content = true
+scroll_active = false
+
+[node name="MenuPanel" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+anchor_left = 0.3
+anchor_top = 0.2
+anchor_right = 0.7
+anchor_bottom = 0.8
+
+[node name="MenuVBox" type="VBoxContainer" parent="Root/MenuPanel"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="MenuTitle" type="Label" parent="Root/MenuPanel/MenuVBox"]
+layout_mode = 2
+text = "Menu"
+
+[node name="Resume" type="Button" parent="Root/MenuPanel/MenuVBox"]
+layout_mode = 2
+text = "Resume"
+
+[node name="LoadSave" type="Button" parent="Root/MenuPanel/MenuVBox"]
+layout_mode = 2
+text = "Load Save"
+
+[node name="Options" type="Button" parent="Root/MenuPanel/MenuVBox"]
+layout_mode = 2
+text = "Options"
+
+[node name="LeaveSession" type="Button" parent="Root/MenuPanel/MenuVBox"]
+layout_mode = 2
+text = "Leave Session"
+
+[node name="ExitGame" type="Button" parent="Root/MenuPanel/MenuVBox"]
+layout_mode = 2
+text = "Exit Game"
+
+[connection signal="pressed" from="Root/MenuPanel/MenuVBox/Resume" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="Root/MenuPanel/MenuVBox/LoadSave" to="." method="_on_load_save_pressed"]
+[connection signal="pressed" from="Root/MenuPanel/MenuVBox/Options" to="." method="_on_options_pressed"]
+[connection signal="pressed" from="Root/MenuPanel/MenuVBox/LeaveSession" to="." method="_on_leave_session_pressed"]
+[connection signal="pressed" from="Root/MenuPanel/MenuVBox/ExitGame" to="." method="_on_exit_game_pressed"]
