@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" load_steps=3 format=3 uid="uid://c1oub5oeepo3i"]
+
+[ext_resource type="Script" uid="uid://cltgjvgccoryw" path="res://Scripts/item_def.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://2mo7fmjcx2d4" path="res://Resources/Abilities/icons/nano_beam_mend.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "ability_nano_beam_mend"
+display_name = "Nano-Beam Mend"
+description = "Ability: Nano-Beam Mend"
+stackable = false
+equip_slot = ""
+icon = ExtResource("2")
+item_kind = "ability"
+ability_id = "nano_beam_mend"
+weapon_type = ""
+primary_ability_id = ""
+stat_add = {}
+stat_mul = {}

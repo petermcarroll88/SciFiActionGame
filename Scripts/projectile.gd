@@ -6,7 +6,7 @@ signal impacted(target: Object, position: Vector3, normal: Vector3)
 @export var speed: float = 60.0
 @export var gravity: float = 0.0
 @export var lifetime: float = 3.0
-@export_flags_3d_physics var hit_mask := 0
+@export_flags_3d_physics var hit_mask = 0
 @export var radius: float = 0.0
 @export var damage: float = 20.0
 @export var damage_type: String = "projectile"
@@ -26,20 +26,20 @@ var _tip: Marker3D
 var _vel: Vector3
 var _prev: Vector3              # previous projectile origin
 var _prev_tip: Vector3          # previous tip world position
-var _alive := false
-var owner_peer_id := 0
+var _alive = false
+var owner_peer_id = 0
 var _exclude: Array = []
 var _pending_setup: Dictionary
 
 func _basis_from_dir(dir: Vector3) -> Basis:
- var f := dir.normalized()
+ var f = dir.normalized()
  if f.length_squared() < 1e-8:
   f = -Vector3.FORWARD
- var r := f.cross(Vector3.UP)
+ var r = f.cross(Vector3.UP)
  if r.length_squared() < 1e-8:
   r = Vector3.RIGHT
  r = r.normalized()
- var u := r.cross(f).normalized()
+ var u = r.cross(f).normalized()
  return Basis(r, u, -f) # -Z forward, Y up
 
 func _compose_transform(origin: Vector3, dir: Vector3) -> Transform3D:
@@ -77,11 +77,11 @@ func _ready() -> void:
   _tip = get_node_or_null(tip_marker_path) as Marker3D
 
  if _pending_setup:
-  var s := _pending_setup
+  var s = _pending_setup
   _pending_setup = {}
   _do_setup(s["m"], s["d"], s["o"], s["s"])
 
- var is_auth := multiplayer.is_server()
+ var is_auth = multiplayer.is_server()
  set_physics_process(is_auth)
  if is_auth and lifetime > 0.0:
   get_tree().create_timer(lifetime).timeout.connect(_server_timeout_despawn)
@@ -99,22 +99,22 @@ func _physics_process(delta: float) -> void:
 
  # Optional: face during flight before computing next tip transform
  if face_velocity_during_flight:
-  var face_dir := _vel
+  var face_dir = _vel
   if _target_node:
    face_dir = _target_node.global_position - global_position
-  var xf_face := global_transform
+  var xf_face = global_transform
   xf_face.basis = _basis_from_dir(face_dir)
   global_transform = xf_face
 
  # Predict next position and next tip position
- var from_tip := _prev_tip
- var to_pos := global_position + _vel * delta
- var xf_next := Transform3D(global_transform.basis, to_pos)
- var to_tip := _get_tip_world(xf_next)
+ var from_tip = _prev_tip
+ var to_pos = global_position + _vel * delta
+ var xf_next = Transform3D(global_transform.basis, to_pos)
+ var to_tip = _get_tip_world(xf_next)
 
  # Sweep the ray from tip → next tip
- var space := get_world_3d().direct_space_state
- var params := PhysicsRayQueryParameters3D.create(from_tip, to_tip)
+ var space = get_world_3d().direct_space_state
+ var params = PhysicsRayQueryParameters3D.create(from_tip, to_tip)
  params.collision_mask = hit_mask
  params.exclude = _exclude
 
@@ -141,9 +141,9 @@ func _server_on_hit(hit: Dictionary) -> void:
   return
  var collider = hit.get("collider")
  if collider != null:
-  var ah := _resolve_attribute_handler(collider)
+  var ah = _resolve_attribute_handler(collider)
   if ah != null:
-   var tag := {
+   var tag = {
     "amount": damage,
     "type": damage_type,
     "source_owner": owner_peer_id
@@ -164,7 +164,7 @@ func _resolve_attribute_handler(o: Object) -> AttributeHandler:
   if a is AttributeHandler:
    return a
  # Find on parents
- var n := o
+ var n = o
  while n and n is Node:
   var h = n.get_node_or_null(^"AttributeHandler")
   if h is AttributeHandler:
@@ -176,7 +176,7 @@ func _server_despawn(_hit: Dictionary) -> void:
   return
  _alive = false
  $GPUParticles3D.emitting = false
- var gm := get_node_or_null("/root/Main")
+ var gm = get_node_or_null("/root/Main")
  if gm and gm.has_method("despawn_projectile"):
   gm.call("despawn_projectile", self)
  elif multiplayer.is_server():

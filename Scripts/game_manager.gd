@@ -1,5 +1,8 @@
 extends Node3D
 class_name GameManager
+@export var debug_spawns: bool = false
+@export var debug_peer_map: bool = false
+@export var debug_move_requests: bool = false
 @onready var scene_manager : SceneManager = get_node("/root/Main")
 @onready var network : NetworkManager = get_node("/root/Main/NetworkManager")
 @onready var save_manager : SaveManager = get_node_or_null("/root/Main/SaveManager")
@@ -16,7 +19,7 @@ var players_in_game : int = 0
 @export var owner_peer_id: int = 0 # synced to clients via MultiplayerSynchronizer
 
 
-const PROJECTILE_SCENE := preload("res://Scenes/projectile.tscn")
+const PROJECTILE_SCENE = preload("res://Scenes/projectile.tscn")
 
 
 func _ready() -> void:
@@ -55,7 +58,8 @@ func _configure_spawner() -> void:
    if inst is PlayerCharacter:
     inst.owner_peer_id = pid
    # Debug
-   print("Spawned pawn with owner_peer_id=", pid)
+   if debug_spawns:
+    print("Spawned pawn with owner_peer_id=", pid)
 
 # Optional name
   if data.has("name"):
@@ -100,7 +104,7 @@ func _cache_spawn_markers() -> void:
  _spawn_markers.clear()
     # 1) If a parent path is provided, gather its Marker3D children
  if spawn_markers_parent != NodePath() and has_node(spawn_markers_parent):
-  var parent := get_node(spawn_markers_parent)
+  var parent = get_node(spawn_markers_parent)
   for c in parent.get_children():
    if c is Marker3D:
     _spawn_markers.append(c)
@@ -143,7 +147,7 @@ func _spawn_projectile(data: Dictionary) -> Node:
 
  # Don’t hit the shooter immediately (if you can resolve them here)
  var shooter_path: NodePath = data.get("shooter_path", NodePath())
- var shooter := get_node_or_null(shooter_path)
+ var shooter = get_node_or_null(shooter_path)
  if shooter and shooter is CollisionObject3D:
   p.set_exclude(shooter)
 
@@ -157,13 +161,13 @@ func request_fire(data: Dictionary) -> void:
  if not multiplayer.is_server():
   return
 
- var sender_id := multiplayer.get_remote_sender_id()
- var shooter := get_node_or_null(data["shooter_path"])
+ var sender_id = multiplayer.get_remote_sender_id()
+ var shooter = get_node_or_null(data["shooter_path"])
  if shooter == null:
   return
 
  # NOTE: make this path RELATIVE to the shooter if possible.
- var muzzle_path := NodePath("Visual/Node3D/SpaceManWHelmet/Spaceman/Skeleton3D/BoneAttachment3D/rifle/LazerRifle/Muzzle")
+ var muzzle_path = NodePath("Visual/Node3D/SpaceManWHelmet/Spaceman/Skeleton3D/BoneAttachment3D/rifle/LazerRifle/Muzzle")
  if not shooter.has_node(muzzle_path):
   return
  #var muzzle: Marker3D = shooter.get_node(muzzle_path)
@@ -179,11 +183,11 @@ func request_fire(data: Dictionary) -> void:
  # --- Build authoritative seed ---
  var opts: Dictionary = data.get("opts", {})
  var dmg: float = 20.0
- var stats := shooter.get_node_or_null(^"Stats")
+ var stats = shooter.get_node_or_null(^"Stats")
  if stats and stats.has_method("get_stat"):
   dmg = float(stats.call("get_stat", "damage", dmg))
 
- var d := {
+ var d = {
   "shooter_path": data["shooter_path"],
   "muzzle_path":  String(muzzle_path),  # <--- send the path, not the transform yet
   "dir": dir,
@@ -209,18 +213,18 @@ func request_fire(data: Dictionary) -> void:
 
 # 2) Delay the authoritative spawn by 0.18s (replicates to clients)
 # 2) After delay, snapshot the *current* muzzle transform and spawn
- var t := get_tree().create_timer(delay_s)
+ var t = get_tree().create_timer(delay_s)
  t.timeout.connect(func ():
-  var shooter_now := get_node_or_null(d["shooter_path"])
+  var shooter_now = get_node_or_null(d["shooter_path"])
   if shooter_now == null:
    return
-  var muzzle_now := shooter_now.get_node_or_null(NodePath(d["muzzle_path"]))
+  var muzzle_now = shooter_now.get_node_or_null(NodePath(d["muzzle_path"]))
   if muzzle_now == null:
    return
   var muzzle_xform: Transform3D = muzzle_now.global_transform
 
         # Create a copy with the *fresh* transform and dir
-  var d_spawn := d.duplicate()
+  var d_spawn = d.duplicate()
   d_spawn["muzzle_xform"] = muzzle_xform
   
   # Spawn (replicates to all peers)
@@ -238,7 +242,7 @@ func despawn_projectile(p: Node) -> void:
 @rpc("authority", "call_local", "reliable")
 func _play_fire_anim(d: Dictionary) -> void:
  var shooter_path: NodePath = d["shooter_path"]
- var shooter := get_node_or_null(shooter_path)
+ var shooter = get_node_or_null(shooter_path)
  if shooter == null:
   return
 
@@ -259,7 +263,8 @@ func _play_fire_anim(d: Dictionary) -> void:
 
 
 func _spawn_players() -> void:
- print("Server spawning players…")
+ if debug_spawns:
+  print("Server spawning players…")
  if network == null:
   push_error("GameManager: network reference is null.")
   return
@@ -277,9 +282,9 @@ func _client_bind_camera(owner_id: int, pawn_path: NodePath) -> void:
  await _bind_camera_when_ready(pawn_path)
   
 func _bind_camera_when_ready(pawn_path: NodePath) -> void:
- var tries := 0
+ var tries = 0
  while tries < 60:
-  var cam := get_node_or_null("PlayerController")
+  var cam = get_node_or_null("PlayerController")
   if cam:
    cam.set_follow_target(pawn_path)
    cam.set_locked(true, true)
@@ -301,29 +306,29 @@ func _spawn_player_character(player: PlayerClass, index: int, total: int) -> voi
 
  var node: Node = spawner.spawn(spawn_data)  # server-local instance
  if node is Node3D:
-  var n3d := node as Node3D
+  var n3d = node as Node3D
   current_characters.append(n3d)
 
   # Record mapping immediately (don’t wait for a signal)
   var owner_id: int = int(n3d.get_meta("owner_peer_id", 0))
   if owner_id != 0:
-   var path := n3d.get_path()
+   var path = n3d.get_path()
    peer_to_char[owner_id] = path
 
    # Tell the correct peer (and also the server, via call_local) to bind & lock
    _client_bind_camera.rpc_id(owner_id, owner_id, path)
   
   if multiplayer.is_server() and save_manager:
-   var pid := owner_id
+   var pid = owner_id
    if pid == 0:
     pid = player.peer_id
    save_manager.bind_player(pid, n3d)
   
 # Pick a spawn position (editor-assigned point or radial fallback)
 func _get_spawn_pos(index: int, total: int) -> Vector3:
- var pos := Vector3.ZERO
+ var pos = Vector3.ZERO
  if _spawn_markers.size() > 0:
-  var m := _spawn_markers[index % _spawn_markers.size()]
+  var m = _spawn_markers[index % _spawn_markers.size()]
   if is_instance_valid(m):
    pos = m.global_position
  else:
@@ -347,11 +352,13 @@ func _rebuild_peer_map() -> void:
  for n in get_tree().get_nodes_in_group("players"):
   if n is Node3D:
    var owner_id: int = int(n.get_meta("owner_peer_id", 0))
-   print("Found pawn ", n.name, " owner_peer_id=", owner_id)
+   if debug_peer_map:
+    print("Found pawn ", n.name, " owner_peer_id=", owner_id)
    if owner_id != 0:
     peer_to_char[owner_id] = n.get_path()
  # Debug:
- print("Rebuilt map keys (owners): ", peer_to_char.keys())
+ if debug_peer_map:
+  print("Rebuilt map keys (owners): ", peer_to_char.keys())
 
 
 
@@ -369,7 +376,8 @@ func request_move(target: Vector3) -> void:
  if sender_id == 0:
   sender_id = multiplayer.get_unique_id()
 
- print("SERVER received request_move from ", sender_id, " target=", target)
+ if debug_move_requests:
+  print("SERVER received request_move from ", sender_id, " target=", target)
 
  # 1) Map lookup by owner id
  var path: NodePath = peer_to_char.get(sender_id, NodePath())
@@ -400,5 +408,5 @@ func request_move(target: Vector3) -> void:
   ch.call("_update_nav", target)
 
  # Option B: set the NavigationAgent3D target directly here if you prefer:
- # var agent := ch.get_node("Agent") as NavigationAgent3D
+ # var agent = ch.get_node("Agent") as NavigationAgent3D
  # if agent: agent.target_position = target

@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://xxeas6hlsxqq"]
+[gd_scene load_steps=11 format=3 uid="uid://dcprmct3dty4l"]
 
 [ext_resource type="Script" uid="uid://bp7bdjcwq86w6" path="res://Scripts/game_manager.gd" id="1_ebmjs"]
 [ext_resource type="Script" uid="uid://dxbsq623q6wkk" path="res://Scripts/multiplayer_spawner.gd" id="2_qxrlw"]

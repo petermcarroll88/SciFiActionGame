@@ -1,6 +1,6 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemDef" load_steps=2 format=3 uid="uid://bb4lu0qu2ir5l"]
 
-[ext_resource type="Script" path="res://Scripts/item_def.gd" id="1_item"]
+[ext_resource type="Script" uid="uid://cltgjvgccoryw" path="res://Scripts/item_def.gd" id="1_item"]
 
 [resource]
 script = ExtResource("1_item")
@@ -9,8 +9,11 @@ display_name = "Plasma Rifle"
 description = "Standard issue rifle with stable energy output."
 stackable = false
 equip_slot = "Weapon"
-primary_ability_id = "old_fire_projectile"
-primary_ability_label = "Rifle Shot"
+item_kind = "weapon"
+ability_id = ""
+weapon_type = "rifle"
+primary_ability_id = "rifle_primary"
 stat_add = {
 "damage": 12.0
 }
+stat_mul = {}

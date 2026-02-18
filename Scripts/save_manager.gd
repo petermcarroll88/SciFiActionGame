@@ -12,9 +12,9 @@ func bind_player(peer_id: int, pawn: Node) -> void:
   return
  if pawn == null:
   return
- var stats := _find_stats(pawn)
- var inv := _find_inventory(pawn)
- var attrs := _find_attributes(pawn)
+ var stats: StatsComponent = _find_stats(pawn)
+ var inv: InventoryComponent = _find_inventory(pawn)
+ var attrs: AttributeHandler = _find_attributes(pawn)
  load_player(peer_id, stats, inv, attrs)
 
  if autosave:
@@ -41,16 +41,16 @@ func request_save(peer_id: int, stats: StatsComponent, inv: InventoryComponent, 
 func save_player(peer_id: int, stats: StatsComponent, inv: InventoryComponent, attrs: AttributeHandler) -> void:
  if not multiplayer.is_server():
   return
- var data := {
+ var data: Dictionary = {
   "peer_id": peer_id,
   "stats": stats.to_dict() if stats else {},
   "inventory": inv.to_dict() if inv else {},
   "attributes": attrs.to_dict() if attrs else {}
  }
- var dir_path := _slot_dir()
+ var dir_path: String = _slot_dir()
  DirAccess.make_dir_recursive_absolute(dir_path)
- var file_path := _player_file(peer_id)
- var f := FileAccess.open(file_path, FileAccess.WRITE)
+ var file_path: String = _player_file(peer_id)
+ var f: FileAccess = FileAccess.open(file_path, FileAccess.WRITE)
  if f:
   f.store_string(JSON.stringify(data))
   f.close()
@@ -58,18 +58,18 @@ func save_player(peer_id: int, stats: StatsComponent, inv: InventoryComponent, a
 func load_player(peer_id: int, stats: StatsComponent, inv: InventoryComponent, attrs: AttributeHandler) -> void:
  if not multiplayer.is_server():
   return
- var file_path := _player_file(peer_id)
+ var file_path: String = _player_file(peer_id)
  if not FileAccess.file_exists(file_path):
   return
- var f := FileAccess.open(file_path, FileAccess.READ)
+ var f: FileAccess = FileAccess.open(file_path, FileAccess.READ)
  if f == null:
   return
- var text := f.get_as_text()
+ var text: String = f.get_as_text()
  f.close()
  var parsed: Variant = JSON.parse_string(text)
  if typeof(parsed) != TYPE_DICTIONARY:
   return
- var data: Dictionary = parsed
+ var data: Dictionary = parsed as Dictionary
  if stats and data.has("stats"):
   stats.from_dict(data["stats"])
  if inv and data.has("inventory"):
@@ -81,7 +81,7 @@ func load_player(peer_id: int, stats: StatsComponent, inv: InventoryComponent, a
 func request_load(peer_id: int, pawn_path: NodePath) -> void:
  if not multiplayer.is_server():
   return
- var pawn := get_node_or_null(pawn_path)
+ var pawn: Node = get_node_or_null(pawn_path)
  if pawn == null:
   return
  load_player(peer_id, _find_stats(pawn), _find_inventory(pawn), _find_attributes(pawn))
@@ -95,7 +95,7 @@ func _player_file(peer_id: int) -> String:
 func _find_stats(pawn: Node) -> StatsComponent:
  if pawn == null:
   return null
- var s := pawn.get_node_or_null(^"Stats")
+ var s: Node = pawn.get_node_or_null(^"Stats")
  if s is StatsComponent:
   return s
  return null
@@ -103,7 +103,7 @@ func _find_stats(pawn: Node) -> StatsComponent:
 func _find_inventory(pawn: Node) -> InventoryComponent:
  if pawn == null:
   return null
- var i := pawn.get_node_or_null(^"Inventory")
+ var i: Node = pawn.get_node_or_null(^"Inventory")
  if i is InventoryComponent:
   return i
  return null
@@ -111,7 +111,7 @@ func _find_inventory(pawn: Node) -> InventoryComponent:
 func _find_attributes(pawn: Node) -> AttributeHandler:
  if pawn == null:
   return null
- var a := pawn.get_node_or_null(^"AttributeHandler")
+ var a: Node = pawn.get_node_or_null(^"AttributeHandler")
  if a is AttributeHandler:
   return a
  return null

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://bex53wg15l5uk"]
+[gd_scene load_steps=12 format=3 uid="uid://cy24k30juw1t0"]
 
 [ext_resource type="Script" uid="uid://dhpytlx8kvyu0" path="res://Scripts/projectile.gd" id="1_yr2qt"]
 [ext_resource type="Texture2D" uid="uid://cyr41l4w3xd62" path="res://ParticleTextures/addons/kenney_particle_pack/trace_07.png" id="2_d4467"]

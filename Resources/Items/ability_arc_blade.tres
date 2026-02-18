@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" load_steps=3 format=3 uid="uid://bd1xu1idikll"]
+
+[ext_resource type="Script" uid="uid://cltgjvgccoryw" path="res://Scripts/item_def.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://djq7phawubcc5" path="res://Resources/Abilities/icons/arc_blade.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "ability_arc_blade"
+display_name = "Arc Blade"
+description = "Ability: Arc Blade"
+stackable = false
+equip_slot = ""
+icon = ExtResource("2")
+item_kind = "ability"
+ability_id = "arc_blade"
+weapon_type = ""
+primary_ability_id = ""
+stat_add = {}
+stat_mul = {}

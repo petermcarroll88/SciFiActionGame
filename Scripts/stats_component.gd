@@ -15,9 +15,9 @@ var _agg_add: Dictionary = {}
 var _agg_mul: Dictionary = {}
 
 func get_stat(stat: String, default_value: float = 0.0) -> float:
- var base := float(base_stats.get(stat, default_value))
- var add := float(_agg_add.get(stat, 0.0))
- var mul := float(_agg_mul.get(stat, 0.0))
+ var base = float(base_stats.get(stat, default_value))
+ var add = float(_agg_add.get(stat, 0.0))
+ var mul = float(_agg_mul.get(stat, 0.0))
  return (base + add) * (1.0 + mul)
 
 func has_stat(stat: String) -> bool:

@@ -5,6 +5,8 @@ class_name NetworkManager
 signal OnConnectedToServer
 signal OnServerDisconnected
 
+@export var debug_network: bool = false
+
 var player_scene = preload("res://Scenes/player.tscn")
 @onready var spawned_nodes = $MultiplayerSpawner
 #@onready var local_controller = PlayerController
@@ -46,7 +48,8 @@ func _disconnect_player (player_id : int):
 
 # called on SERVER when a new player joins
 func _on_player_connected (id : int):
- print("New player has joined!")
+ if debug_network:
+  print("New player has joined!")
  var player = player_scene.instantiate()
  player.peer_id = id
  player.name = str(id)

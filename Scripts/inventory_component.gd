@@ -26,13 +26,13 @@ func _ready() -> void:
 func add_item(item_id: String, count: int = 1) -> bool:
  if item_id == "" or count <= 0:
   return false
- var def := _get_def(item_id)
+ var def = _get_def(item_id)
  if def == null:
   return false
- var placed := false
- var i := 0
+ var placed = false
+ var i = 0
  while i < count:
-  var idx := _first_empty_bag_slot()
+  var idx = _first_empty_bag_slot()
   if idx < 0:
    break
   _bag_slots[idx] = item_id
@@ -45,8 +45,8 @@ func add_item(item_id: String, count: int = 1) -> bool:
 func remove_item(item_id: String, count: int = 1) -> bool:
  if item_id == "" or count <= 0:
   return false
- var removed := 0
- var i := 0
+ var removed = 0
+ var i = 0
  while i < _bag_slots.size() and removed < count:
   if _bag_slots[i] == item_id:
    _bag_slots[i] = ""
@@ -64,7 +64,7 @@ func remove_item(item_id: String, count: int = 1) -> bool:
  return removed > 0
 
 func get_count(item_id: String) -> int:
- var out := 0
+ var out = 0
  for bag_item in _bag_slots:
   if bag_item == item_id:
    out += 1
@@ -80,7 +80,7 @@ func get_items() -> Dictionary:
    continue
   out[bag_item] = int(out.get(bag_item, 0)) + 1
  for slot_name in equip_slot_names:
-  var item_id := String(_equip_slots.get(slot_name, ""))
+  var item_id = String(_equip_slots.get(slot_name, ""))
   if item_id == "":
    continue
   out[item_id] = int(out.get(item_id, 0)) + 1
@@ -96,13 +96,13 @@ func get_item_def(item_id: String) -> ItemDef:
  return _get_def(item_id)
 
 func move_slot(from_container: String, from_index: int, to_container: String, to_index: int) -> bool:
- var from_item := _get_slot_item(from_container, from_index)
+ var from_item = _get_slot_item(from_container, from_index)
  if from_item == "":
   return false
  if not _can_place_item(from_item, to_container, to_index):
   return false
 
- var to_item := _get_slot_item(to_container, to_index)
+ var to_item = _get_slot_item(to_container, to_index)
  if to_item != "" and not _can_place_item(to_item, from_container, from_index):
   return false
 
@@ -139,8 +139,8 @@ func from_dict(data: Dictionary) -> void:
  if _bag_slots.size() == 0 and _equip_slots.size() == 0 and data.has("items"):
   var items: Dictionary = data["items"]
   for item_id in items.keys():
-   var c := int(items[item_id])
-   var i := 0
+   var c = int(items[item_id])
+   var i = 0
    while i < c:
     add_item(String(item_id), 1)
     i += 1
@@ -158,10 +158,10 @@ func _reapply_all_mods() -> void:
  for slot_name in equip_slot_names:
   _stats.remove_modifier("equip:" + String(slot_name))
  for slot_name in equip_slot_names:
-  var item_id := String(_equip_slots.get(slot_name, ""))
+  var item_id = String(_equip_slots.get(slot_name, ""))
   if item_id == "":
    continue
-  var def := _get_def(item_id)
+  var def = _get_def(item_id)
   if def == null:
    continue
   _stats.apply_modifier("equip:" + String(slot_name), def.stat_add, def.stat_mul)
@@ -179,7 +179,7 @@ func _get_def(item_id: String) -> ItemDef:
  return null
 
 func _first_empty_bag_slot() -> int:
- var i := 0
+ var i = 0
  while i < _bag_slots.size():
   if String(_bag_slots[i]) == "":
    return i
@@ -226,7 +226,7 @@ func _get_slot_item(container: String, index: int) -> String:
   return ""
  if container == "bag":
   return String(_bag_slots[index])
- var slot_name := _slot_name_from_index(index)
+ var slot_name = _slot_name_from_index(index)
  return String(_equip_slots.get(slot_name, ""))
 
 func _set_slot_item(container: String, index: int, item_id: String) -> void:
@@ -235,7 +235,7 @@ func _set_slot_item(container: String, index: int, item_id: String) -> void:
  if container == "bag":
   _bag_slots[index] = item_id
   return
- var slot_name := _slot_name_from_index(index)
+ var slot_name = _slot_name_from_index(index)
  _equip_slots[slot_name] = item_id
 
 func _can_place_item(item_id: String, container: String, index: int) -> bool:
@@ -243,20 +243,20 @@ func _can_place_item(item_id: String, container: String, index: int) -> bool:
   return false
  if item_id == "":
   return true
- var def := _get_def(item_id)
+ var def = _get_def(item_id)
  if def == null:
   return false
  if container == "bag":
   return true
- var slot_name := _slot_name_from_index(index)
+ var slot_name = _slot_name_from_index(index)
  if slot_name == "":
   return false
- return def.equip_slot == "" or def.equip_slot == slot_name
+ return def.equip_slot != "" and def.equip_slot == slot_name
 
 func _resolve_stats() -> StatsComponent:
- var cur := get_parent()
+ var cur = get_parent()
  while cur:
-  var s := cur.get_node_or_null(^"Stats")
+  var s = cur.get_node_or_null(^"Stats")
   if s is StatsComponent:
    return s
   cur = cur.get_parent()

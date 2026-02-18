@@ -37,7 +37,7 @@ func _refresh_label() -> void:
 func _get_drag_data(_at_position: Vector2) -> Variant:
  if item_id == "":
   return null
- var preview := Label.new()
+ var preview = Label.new()
  preview.text = item_display_name
  set_drag_preview(preview)
  return {

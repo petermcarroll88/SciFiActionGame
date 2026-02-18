@@ -1,6 +1,6 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemDef" load_steps=2 format=3 uid="uid://dp88kt6xxrmxj"]
 
-[ext_resource type="Script" path="res://Scripts/item_def.gd" id="1_item"]
+[ext_resource type="Script" uid="uid://cltgjvgccoryw" path="res://Scripts/item_def.gd" id="1_item"]
 
 [resource]
 script = ExtResource("1_item")
@@ -10,3 +10,4 @@ description = "Field kit for emergency restoration."
 stackable = true
 equip_slot = ""
 stat_add = {}
+stat_mul = {}

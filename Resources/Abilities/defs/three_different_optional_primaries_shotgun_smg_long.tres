@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AbilityDef" load_steps=6 format=3 uid="uid://bp600telamo7b"]
+
+[ext_resource type="Script" uid="uid://c1qg05nd6ks5x" path="res://Scripts/abilities/ability_def.gd" id="1"]
+[ext_resource type="Script" uid="uid://d2dgpxmhnbwmf" path="res://Scripts/abilities/ability_effect.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://5b5xmvx140op" path="res://Resources/Abilities/icons/three_different_optional_primaries_shotgun_smg_long.png" id="3"]
+[ext_resource type="PackedScene" uid="uid://brv5hpp6myqax" path="res://Scenes/abilities/vfx/ability_projectile.tscn" id="4"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("2")
+effect_type = "damage"
+magnitude = 20.0
+duration = 0.0
+stacks = 0
+tags = Array[String](["damage", "weapon"])
+extra = {}
+
+[resource]
+script = ExtResource("1")
+id = "three_different_optional_primaries_shotgun_smg_long"
+display_name = "Three different optional primaries: Shotgun, SMG, Long"
+description = "<--- If I ever ship this game I'll make a dlc with bows and a bunch of new abilities for them"
+role = "Weapon"
+element = "weapon"
+damage_type = "weapon"
+debuff_id = ""
+cooldown = 3.0
+cast_time = 0.0
+mana_cost = 10.0
+target_mode = ""
+cone_angle_deg = 60.0
+line_width_m = 2.0
+range_m = 18.0
+area_radius_m = 3.0
+icon = ExtResource("3")
+vfx_scene = ExtResource("4")
+effects = Array[ExtResource("2")]([SubResource("Resource_1")])
+tags = Array[String](["gun"])

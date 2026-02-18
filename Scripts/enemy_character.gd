@@ -8,7 +8,7 @@ class_name EnemyCharacter
 # Interpolation buffer (same idea as PlayerCharacter)
 @export var interp_delay_sec: float = 0.14
 @export var snap_distance: float = 6.0
-const MAX_SNAPSHOTS := 64
+const MAX_SNAPSHOTS = 64
 
 # Scene refs
 @onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
@@ -58,10 +58,10 @@ func _physics_process(_dt: float) -> void:
   return
  # No AI yet. If you want a quick move demo, uncomment:
  # if navigation_agent and navigation_agent.is_navigation_finished() == false:
- #  var next := navigation_agent.get_next_path_position()
- #  var v := (next - global_position)
+ #  var next = navigation_agent.get_next_path_position()
+ #  var v = (next - global_position)
  #  v.y = 0.0
- #  var len := v.length()
+ #  var len = v.length()
  #  if len > 0.0001:
  #   velocity.x = v.x / len * max_speed
  #   velocity.z = v.z / len * max_speed
@@ -81,20 +81,20 @@ func _process(_dt: float) -> void:
  # client side: gather snapshots as replicated transforms arrive
  _capture_snapshot()
 
- var target_time := _render_clock - _effective_interp_delay
- var T := _sample_transform(target_time)
+ var target_time = _render_clock - _effective_interp_delay
+ var T = _sample_transform(target_time)
  if visual:
   visual.global_transform = T
 
  # optional: future animation speed calc like you do on players
- var vis_pos_xz := Vector2(visual.global_position.x, visual.global_position.z)
- var _delta_xz := vis_pos_xz - _last_visual_pos_xz
+ var vis_pos_xz = Vector2(visual.global_position.x, visual.global_position.z)
+ var _delta_xz = vis_pos_xz - _last_visual_pos_xz
  _last_visual_pos_xz = vis_pos_xz
  # you can feed delta_xz.length()/dt into anim blend if you wire an AnimationTree
 
 # ---- Snapshots come from whatever the replicated root transform is right now
 func _capture_snapshot() -> void:
- var s := {
+ var s = {
   "t": _render_clock,
   "p": global_position,
   "q": global_transform.basis.get_rotation_quaternion()
@@ -112,7 +112,7 @@ func _sample_transform(t_query: float) -> Transform3D:
   return Transform3D(newest["q"], newest["p"])
 
  # find bracketing samples
- var i := _snapshots.size() - 2
+ var i = _snapshots.size() - 2
  while i >= 0 and _snapshots[i]["t"] > t_query:
   i -= 1
  if i < 0:
@@ -121,11 +121,11 @@ func _sample_transform(t_query: float) -> Transform3D:
  var A = _snapshots[i]
  var B = _snapshots[i + 1]
  var dt = B["t"] - A["t"]
- var u := 0.0
+ var u = 0.0
  if dt > 0.000001:
   u = clamp((t_query - A["t"]) / dt, 0.0, 1.0)
- var q := (A["q"] as Quaternion).slerp(B["q"], u)
- var p := (A["p"] as Vector3).lerp(B["p"], u)
+ var q = (A["q"] as Quaternion).slerp(B["q"], u)
+ var p = (A["p"] as Vector3).lerp(B["p"], u)
  return Transform3D(q, p)
 
 func _on_died() -> void:

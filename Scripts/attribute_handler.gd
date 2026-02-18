@@ -4,6 +4,7 @@ class_name AttributeHandler
 signal health_changed(current: float, max: float)
 signal resource_changed(current: float, max: float)
 signal died
+signal shield_changed(current: float)
 
 @export var max_health: float = 100.0
 @export var max_resource: float = 100.0
@@ -17,6 +18,7 @@ signal died
 var health: float
 var resource: float
 var is_alive: bool = true
+var shield: float = 0.0
 var _stats: StatsComponent
 var _net_ready: bool = false
 
@@ -92,6 +94,18 @@ func request_resource_spend(amount: float) -> bool:
  _broadcast_resource()
  return true
 
+func client_spend_resource(amount: float) -> void:
+ if amount <= 0.0:
+  return
+ resource = max(resource - amount, 0.0)
+ resource_changed.emit(resource, _max_resource_total())
+
+func client_refund_resource(amount: float) -> void:
+ if amount <= 0.0:
+  return
+ resource = min(resource + amount, _max_resource_total())
+ resource_changed.emit(resource, _max_resource_total())
+
 func request_resource_gain(amount: float) -> bool:
  if not multiplayer.is_server():
   return false
@@ -113,8 +127,8 @@ func refresh_modifiers() -> void:
 
 func _compute_final_damage(amt: float, dtype: String) -> float:
  var m: float = 1.0
- var base_m := float(dmg_mult.get(dtype, 1.0))
- var bonus_m := float(_dmg_mult_bonus.get(dtype, 0.0))
+ var base_m = float(dmg_mult.get(dtype, 1.0))
+ var bonus_m = float(_dmg_mult_bonus.get(dtype, 0.0))
  m = base_m + bonus_m
  var a: float = max(base_armor + _armor_bonus, 0.0)
  var r: float = float(resist.get(dtype, 0.0)) + float(_resist_bonus.get(dtype, 0.0))
@@ -128,17 +142,34 @@ func _compute_final_damage(amt: float, dtype: String) -> float:
 func _server_apply_damage(amount: float) -> void:
  if amount <= 0.0:
   return
- health = max(health - amount, 0.0)
+ if shield > 0.0:
+  var absorbed = min(shield, amount)
+  shield -= absorbed
+  amount -= absorbed
+  shield_changed.emit(shield)
+ if amount > 0.0:
+  health = max(health - amount, 0.0)
  _broadcast_health()
  if health <= 0.0 and is_alive:
   is_alive = false
   died.emit()
   _rpc_died.rpc()
 
+func add_shield(amount: float, duration: float) -> void:
+ if amount <= 0.0:
+  return
+ shield += amount
+ shield_changed.emit(shield)
+ if duration > 0.0:
+  get_tree().create_timer(duration).timeout.connect(func():
+   shield = max(shield - amount, 0.0)
+   shield_changed.emit(shield)
+  )
+
 func _server_add_health(amount: float) -> void:
  if amount <= 0.0:
   return
- var cap := _max_health_total()
+ var cap = _max_health_total()
  var newv : float = min(health + amount, cap)
  if newv != health:
   health = newv
@@ -147,20 +178,20 @@ func _server_add_health(amount: float) -> void:
 func _server_add_resource(amount: float) -> void:
  if amount <= 0.0:
   return
- var cap := _max_resource_total()
+ var cap = _max_resource_total()
  var newv : float = min(resource + amount, cap)
  if newv != resource:
   resource = newv
   _broadcast_resource()
 
 func _max_health_total() -> float:
- var base := max_health
+ var base = max_health
  if _stats and _stats.has_stat("max_health"):
   base = _stats.get_stat("max_health", base)
  return base + _flat_health_bonus
 
 func _max_resource_total() -> float:
- var base := max_resource
+ var base = max_resource
  if _stats and _stats.has_stat("max_resource"):
   base = _stats.get_stat("max_resource", base)
  return base + _flat_resource_bonus
@@ -206,8 +237,8 @@ func to_dict() -> Dictionary:
 func from_dict(data: Dictionary) -> void:
  if not multiplayer.is_server():
   return
- var max_h := _max_health_total()
- var max_r := _max_resource_total()
+ var max_h = _max_health_total()
+ var max_r = _max_resource_total()
  if data.has("health"):
   health = clamp(float(data["health"]), 0.0, max_h)
  if data.has("resource"):
@@ -222,17 +253,17 @@ func from_dict(data: Dictionary) -> void:
 func _on_stats_changed() -> void:
  if not multiplayer.is_server():
   return
- var new_max_health := _max_health_total()
- var new_max_resource := _max_resource_total()
+ var new_max_health = _max_health_total()
+ var new_max_resource = _max_resource_total()
  health = min(health, new_max_health)
  resource = min(resource, new_max_resource)
  _broadcast_health()
  _broadcast_resource()
 
 func _resolve_stats_component(n: Node) -> StatsComponent:
- var cur := n
+ var cur = n
  while cur:
-  var s := cur.get_node_or_null(^"Stats")
+  var s = cur.get_node_or_null(^"Stats")
   if s is StatsComponent:
    return s
   cur = cur.get_parent()

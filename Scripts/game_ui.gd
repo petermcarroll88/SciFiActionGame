@@ -4,7 +4,9 @@ class_name GameUI
 @export var inventory_visible: bool = false
 @export var character_visible: bool = false
 @export var menu_visible: bool = false
+@export var capture_mouse_when_no_ui: bool = false
 
+@onready var _root: Control = $Root
 @onready var _inventory_panel: Control = %InventoryPanel
 @onready var _character_panel: Control = %CharacterPanel
 @onready var _menu_panel: Control = %MenuPanel
@@ -13,20 +15,11 @@ class_name GameUI
 @onready var _inventory_desc: RichTextLabel = %InventoryDescription
 @onready var _character_desc: RichTextLabel = %CharacterDescription
 @onready var _stats_label: RichTextLabel = %CharacterStats
-@onready var _ability_buttons: Array = [
- get_node_or_null(^"Root/HUD/PlayerUI/ActionBar/HBoxContainer/Ability1"),
- get_node_or_null(^"Root/HUD/PlayerUI/ActionBar/HBoxContainer/Ability2"),
- get_node_or_null(^"Root/HUD/PlayerUI/ActionBar/HBoxContainer/Ability3"),
- get_node_or_null(^"Root/HUD/PlayerUI/ActionBar/HBoxContainer/Ability4"),
- get_node_or_null(^"Root/HUD/PlayerUI/ActionBar/HBoxContainer/Ability5")
-]
+@onready var _hud_health_bar: ProgressBar = get_node_or_null("Root/HUD/PlayerUI/Panel/VBoxContainer/HealthBar")
+@onready var _hud_action_bar: Control = get_node_or_null("Root/HUD/PlayerUI/ActionBar/HBoxContainer")
+@onready var _ability_library: AbilityLibrary = preload("res://Resources/Abilities/ability_library.tres")
 @onready var _scene_manager: SceneManager = get_node_or_null("/root/Main")
 @onready var _save_manager: SaveManager = get_node_or_null("/root/Main/SaveManager")
-
-const PRIMARY_SLOT_INDEX: int = 4
-const PRIMARY_EQUIP_SLOT: String = "Weapon"
-const DEFAULT_PRIMARY_LABEL: String = "Primary"
-const NO_PRIMARY_LABEL: String = "No Primary"
 
 var _bound_pawn: Node
 var _bound_inventory: InventoryComponent
@@ -39,23 +32,14 @@ var _equip_slots: Array[InventorySlotButton] = []
 var _selected_inventory_index: int = -1
 var _selected_character_index: int = -1
 var _refresh_accum: float = 0.0
+var _action_bar_slots: Array[ActionBarSlotButton] = []
+var _action_bar_items: PackedStringArray = PackedStringArray(["", "", "", "", ""])
 
 func _ready() -> void:
  _apply_visibility()
- _initialize_actionbar()
+ _bind_action_bar()
  _try_bind_local_pawn()
  _refresh_all()
-
-func _initialize_actionbar() -> void:
- var i := 0
- while i < _ability_buttons.size():
-  var btn := _ability_buttons[i]
-  if btn == null:
-   i += 1
-   continue
-  btn.text = str(i + 1)
-  btn.disabled = true
-  i += 1
 
 func _process(dt: float) -> void:
  _refresh_accum += dt
@@ -80,14 +64,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func _toggle_inventory() -> void:
  inventory_visible = not inventory_visible
  if inventory_visible:
-  character_visible = false
   menu_visible = false
  _apply_visibility()
 
 func _toggle_character() -> void:
  character_visible = not character_visible
  if character_visible:
-  inventory_visible = false
   menu_visible = false
  _apply_visibility()
 
@@ -105,14 +87,16 @@ func _apply_visibility() -> void:
   _character_panel.visible = character_visible
  if _menu_panel:
   _menu_panel.visible = menu_visible
- var any_open := inventory_visible or character_visible or menu_visible
- if any_open:
+ var any_open = inventory_visible or character_visible or menu_visible
+ if _root:
+  _root.mouse_filter = Control.MOUSE_FILTER_STOP if any_open else Control.MOUSE_FILTER_IGNORE
+ if any_open or not capture_mouse_when_no_ui:
   Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
  else:
   Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 func _try_bind_local_pawn() -> void:
- var pawn := _find_local_pawn()
+ var pawn = _find_local_pawn()
  if pawn == null:
   return
  if pawn == _bound_pawn and is_instance_valid(_bound_inventory):
@@ -147,23 +131,23 @@ func _rebuild_slot_grids() -> void:
  _inventory_grid.columns = 5
  _character_grid.columns = 2
 
- var i := 0
+ var i = 0
  while i < _bound_inventory.bag_size:
-  var slot := _create_slot("bag", i, "Bag %d" % (i + 1))
+  var slot = _create_slot("bag", i, "Bag %d" % (i + 1))
   _inventory_grid.add_child(slot)
   _bag_slots.append(slot)
   i += 1
 
  i = 0
  while i < _bound_inventory.equip_slot_names.size():
-  var slot_name := String(_bound_inventory.equip_slot_names[i])
-  var slot := _create_slot("equipment", i, slot_name)
+  var slot_name = String(_bound_inventory.equip_slot_names[i])
+  var slot = _create_slot("equipment", i, slot_name)
   _character_grid.add_child(slot)
   _equip_slots.append(slot)
   i += 1
 
 func _create_slot(container: String, index: int, slot_name: String) -> InventorySlotButton:
- var slot := InventorySlotButton.new()
+ var slot = InventorySlotButton.new()
  slot.custom_minimum_size = Vector2(100, 48)
  slot.configure(container, index, slot_name)
  slot.slot_selected.connect(_on_slot_selected)
@@ -174,72 +158,34 @@ func _refresh_all() -> void:
  _refresh_inventory_grid()
  _refresh_equipment_grid()
  _refresh_stats_text()
+ _refresh_health_bar()
+ _refresh_action_bar()
  _refresh_descriptions()
- _refresh_primary_hotbar_slot()
-
-func _refresh_primary_hotbar_slot() -> void:
- if PRIMARY_SLOT_INDEX < 0 or PRIMARY_SLOT_INDEX >= _ability_buttons.size():
-  return
- var btn := _ability_buttons[PRIMARY_SLOT_INDEX]
- if btn == null:
-  return
- var primary := _current_primary_from_weapon()
- if primary.is_empty():
-  btn.text = NO_PRIMARY_LABEL
-  btn.tooltip_text = "Equip a weapon to assign a primary fire ability."
-  btn.disabled = true
-  return
- var ability_label := String(primary.get("label", DEFAULT_PRIMARY_LABEL))
- var ability_id := String(primary.get("ability_id", ""))
- btn.text = ability_label
- btn.tooltip_text = "Ability: %s\nInput: Left Mouse / Ability1" % ability_id
- btn.disabled = false
-
-func _current_primary_from_weapon() -> Dictionary:
- if _bound_inventory == null:
-  return {}
- var equipped: Dictionary = _bound_inventory.get_equipment_slots()
- var weapon_id := String(equipped.get(PRIMARY_EQUIP_SLOT, ""))
- if weapon_id == "":
-  return {}
- var def := _bound_inventory.get_item_def(weapon_id)
- if def == null:
-  return {}
- var ability_id := String(def.primary_ability_id)
- if ability_id == "":
-  return {}
- var ability_label := String(def.primary_ability_label)
- if ability_label == "":
-  ability_label = DEFAULT_PRIMARY_LABEL
- return {
-  "ability_id": ability_id,
-  "label": ability_label
- }
 
 func _refresh_inventory_grid() -> void:
  if _bound_inventory == null:
   return
- var bag := _bound_inventory.get_bag_slots()
- var i := 0
+ var bag = _bound_inventory.get_bag_slots()
+ var i = 0
  while i < _bag_slots.size():
-  var item_id := ""
+  var item_id = ""
   if i < bag.size():
    item_id = String(bag[i])
-  var item_name := _item_display_name(item_id)
+  var item_name = _item_display_name(item_id)
   _bag_slots[i].set_item(item_id, item_name)
   i += 1
 
 func _refresh_equipment_grid() -> void:
  if _bound_inventory == null:
   return
- var eq := _bound_inventory.get_equipment_slots()
- var i := 0
+ var eq = _bound_inventory.get_equipment_slots()
+ var i = 0
  while i < _equip_slots.size():
-  var slot_name := ""
+  var slot_name = ""
   if i < _bound_inventory.equip_slot_names.size():
    slot_name = String(_bound_inventory.equip_slot_names[i])
-  var item_id := String(eq.get(slot_name, ""))
-  var item_name := _item_display_name(item_id)
+  var item_id = String(eq.get(slot_name, ""))
+  var item_name = _item_display_name(item_id)
   _equip_slots[i].set_item(item_id, item_name)
   i += 1
 
@@ -267,21 +213,21 @@ func _description_for(container: String, index: int) -> String:
   return "No local inventory bound yet."
  if index < 0:
   return "Select an item slot for details."
- var item_id := ""
+ var item_id = ""
  if container == "bag":
-  var bag := _bound_inventory.get_bag_slots()
+  var bag = _bound_inventory.get_bag_slots()
   if index < bag.size():
    item_id = String(bag[index])
  elif container == "equipment":
   if index < _bound_inventory.equip_slot_names.size():
-   var slot_name := String(_bound_inventory.equip_slot_names[index])
+   var slot_name = String(_bound_inventory.equip_slot_names[index])
    item_id = String(_bound_inventory.get_equipment_slots().get(slot_name, ""))
  if item_id == "":
   return "Empty slot."
- var def := _bound_inventory.get_item_def(item_id)
+ var def = _bound_inventory.get_item_def(item_id)
  if def == null:
   return item_id
- var lines := PackedStringArray()
+ var lines = PackedStringArray()
  lines.append(def.display_name)
  lines.append(def.description)
  if def.equip_slot != "":
@@ -297,7 +243,7 @@ func _item_display_name(item_id: String) -> String:
   return ""
  if _bound_inventory == null:
   return item_id
- var def := _bound_inventory.get_item_def(item_id)
+ var def = _bound_inventory.get_item_def(item_id)
  if def == null:
   return item_id
  if def.display_name == "":
@@ -326,6 +272,7 @@ func _on_move_requested(from_container: String, from_index: int, to_container: S
   _refresh_all()
 
 func _on_inventory_changed() -> void:
+ _validate_action_bar_items()
  _refresh_all()
 
 func _on_stats_changed() -> void:
@@ -333,6 +280,95 @@ func _on_stats_changed() -> void:
 
 func _on_health_changed(_cur: float, _maxv: float) -> void:
  _refresh_stats_text()
+ _refresh_health_bar()
+
+func _refresh_health_bar() -> void:
+ if _hud_health_bar == null or _bound_attributes == null:
+  return
+ var maxv: float = _bound_attributes._max_health_total()
+ if maxv <= 0.0:
+  _hud_health_bar.value = 0.0
+  return
+ _hud_health_bar.max_value = maxv
+ _hud_health_bar.value = _bound_attributes.health
+
+func _bind_action_bar() -> void:
+ _action_bar_slots.clear()
+ if _hud_action_bar == null:
+  push_warning("Action bar container not found on PlayerUI.")
+  return
+ var i = 0
+ while i < _hud_action_bar.get_child_count():
+  var node = _hud_action_bar.get_child(i)
+  if node is ActionBarSlotButton:
+   var slot = node as ActionBarSlotButton
+   slot.configure(i)
+   slot.set_hotkey_text(_slot_hotkey_label(i))
+   if not slot.ability_assigned.is_connected(_on_action_bar_assigned):
+    slot.ability_assigned.connect(_on_action_bar_assigned)
+   _action_bar_slots.append(slot)
+  i += 1
+ _refresh_action_bar()
+
+func _on_action_bar_assigned(slot_index: int, item_id: String) -> void:
+ if slot_index < 0 or slot_index >= _action_bar_items.size():
+  return
+ if slot_index == 4:
+  return
+ if _bound_inventory == null:
+  return
+ if _bound_inventory.get_count(item_id) <= 0:
+  return
+ var item_def = _bound_inventory.get_item_def(item_id)
+ if item_def == null or item_def.ability_id == "":
+  return
+ _action_bar_items[slot_index] = item_id
+ _refresh_action_bar()
+
+func _validate_action_bar_items() -> void:
+ if _bound_inventory == null:
+  return
+ var i = 0
+ while i < _action_bar_items.size():
+  var item_id = String(_action_bar_items[i])
+  if item_id != "" and _bound_inventory.get_count(item_id) <= 0:
+   _action_bar_items[i] = ""
+  i += 1
+
+func _refresh_action_bar() -> void:
+ if _action_bar_slots.size() == 0:
+  return
+ var ability_component = _get_ability_component()
+ var i = 0
+ while i < _action_bar_slots.size():
+  var item_id = ""
+  if i < _action_bar_items.size():
+   item_id = String(_action_bar_items[i])
+  var label = ""
+  var icon: Texture2D = null
+  var ability_id = ""
+  if item_id != "" and _bound_inventory != null:
+   var def = _bound_inventory.get_item_def(item_id)
+   if def:
+    icon = def.icon
+    ability_id = def.ability_id
+    label = def.display_name
+  if item_id == "" and i == 4 and ability_component != null:
+   ability_id = ability_component.get_slot(4)
+   var ad = _ability_library_get(ability_id)
+   if ad:
+    icon = ad.icon
+    label = ad.display_name
+  _action_bar_slots[i].set_item(item_id, label)
+  _action_bar_slots[i].set_icon_texture(icon)
+  _action_bar_slots[i].set_hotkey_text(_slot_hotkey_label(i))
+  _action_bar_slots[i].tooltip_text = _ability_tooltip(ability_id)
+  if ability_component != null:
+   if ability_id != "":
+    ability_component.set_slot(i, ability_id)
+  i += 1
+ if ability_component != null and _bound_inventory != null:
+  ability_component.refresh_weapon_primary_from_inventory(_bound_inventory)
 
 func _on_resume_pressed() -> void:
  menu_visible = false
@@ -349,13 +385,13 @@ func _on_leave_session_pressed() -> void:
   _scene_manager.load_menu_scene.rpc()
 
 func _on_load_save_pressed() -> void:
- var pawn := _find_local_pawn()
+ var pawn = _find_local_pawn()
  if pawn == null:
   return
- var peer_id := multiplayer.get_unique_id()
- var stats := _find_stats(pawn)
- var inv := _find_inventory(pawn)
- var attrs := _find_attributes(pawn)
+ var peer_id = multiplayer.get_unique_id()
+ var stats = _find_stats(pawn)
+ var inv = _find_inventory(pawn)
+ var attrs: AttributeHandler = _find_attributes(pawn)
  if multiplayer.is_server():
   if _save_manager:
    _save_manager.load_player(peer_id, stats, inv, attrs)
@@ -376,6 +412,64 @@ func _find_local_pawn() -> Node:
     return n
  return null
 
+func _get_ability_component() -> AbilityComponent:
+ if _bound_pawn == null:
+  return null
+ var n = _bound_pawn.get_node_or_null(^"AbilityComponent")
+ if n is AbilityComponent:
+  return n
+ return null
+
+func _slot_hotkey_label(slot_index: int) -> String:
+ if slot_index == 0:
+  return "Q"
+ if slot_index == 1:
+  return "W"
+ if slot_index == 2:
+  return "E"
+ if slot_index == 3:
+  return "R"
+ if slot_index == 4:
+  return "LMB"
+ return ""
+
+func _ability_tooltip(ability_id: String) -> String:
+ if ability_id == "":
+  return ""
+ var def = _ability_library_get(ability_id)
+ if def == null:
+  return ability_id
+ var dmg = _ability_damage_summary(def)
+ var parts: PackedStringArray = []
+ parts.append(def.display_name)
+ if dmg != "":
+  parts.append(dmg)
+ if def.mana_cost > 0.0:
+  parts.append("Mana: %.0f" % def.mana_cost)
+ if def.cooldown > 0.0:
+  parts.append("Cooldown: %.1fs" % def.cooldown)
+ if def.description != "":
+  parts.append(def.description)
+ return "\n".join(parts)
+
+func _ability_library_get(ability_id: String) -> AbilityDef:
+ if _ability_library == null:
+  return null
+ for d in _ability_library.abilities:
+  if d and d.id == ability_id:
+   return d
+ return null
+
+func _ability_damage_summary(def: AbilityDef) -> String:
+ if def == null:
+  return ""
+ for e in def.effects:
+  if e and e.effect_type == "damage":
+   return "Damage: %.0f" % e.magnitude
+  if e and e.effect_type == "heal":
+   return "Heal: %.0f" % e.magnitude
+ return ""
+
 func _clear_children(n: Node) -> void:
  if n == null:
   return
@@ -385,7 +479,7 @@ func _clear_children(n: Node) -> void:
 func _find_stats(pawn: Node) -> StatsComponent:
  if pawn == null:
   return null
- var s := pawn.get_node_or_null(^"Stats")
+ var s = pawn.get_node_or_null(^"Stats")
  if s is StatsComponent:
   return s
  return null
@@ -393,7 +487,7 @@ func _find_stats(pawn: Node) -> StatsComponent:
 func _find_inventory(pawn: Node) -> InventoryComponent:
  if pawn == null:
   return null
- var i := pawn.get_node_or_null(^"Inventory")
+ var i = pawn.get_node_or_null(^"Inventory")
  if i is InventoryComponent:
   return i
  return null
@@ -401,7 +495,7 @@ func _find_inventory(pawn: Node) -> InventoryComponent:
 func _find_attributes(pawn: Node) -> AttributeHandler:
  if pawn == null:
   return null
- var a := pawn.get_node_or_null(^"AttributeHandler")
+ var a = pawn.get_node_or_null(^"AttributeHandler")
  if a is AttributeHandler:
   return a
  return null

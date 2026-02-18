@@ -30,7 +30,7 @@ extends CharacterBody3D
 @export var extrapolate_cap_sec: float = 0.02
 @export var snap_distance: float = 6.0
 @export var snap_angle_deg: float = 120.0
-const MAX_SNAPSHOTS := 64
+const MAX_SNAPSHOTS = 64
 
 # Adaptive interpolation and clock sync
 @export var interp_auto_tune: bool = true
@@ -57,20 +57,20 @@ const MAX_SNAPSHOTS := 64
 @onready var attributes: AttributeHandler = $AttributeHandler
 
 # AnimationTree parameter paths
-const P_MOVE2D_POS := "parameters/Move2D/blend_position"
-const P_FIRE_REQUEST := "parameters/FireOneShot/request"
-const P_FIRE_ACTIVE := "parameters/FireOneShot/active"
-const P_UPPER_BLEND_AMOUNT := "parameters/UpperBodyMix/blend_amount"
+const P_MOVE2D_POS = "parameters/Move2D/blend_position"
+const P_FIRE_REQUEST = "parameters/FireOneShot/request"
+const P_FIRE_ACTIVE = "parameters/FireOneShot/active"
+const P_UPPER_BLEND_AMOUNT = "parameters/UpperBodyMix/blend_amount"
 
 # Runtime animation state
 var _visual_top_level_applied: bool = false
 var _vis_speed: float = 0.0
 var _upper_blend: float = 0.0
-var _aim_lock := 0.0
-var _fire_cd := 0.0
+var _aim_lock = 0.0
+var _fire_cd = 0.0
 signal first_state
-var _first_state_sent := false
-var _first_state_got := false
+var _first_state_sent = false
+var _first_state_got = false
 var _is_vis_idle: bool = true
 var _idle_gate_timer: float = 0.0
 var _last_blend_dir: Vector2 = Vector2.ZERO
@@ -79,10 +79,10 @@ var _blend_smoothed: Vector2 = Vector2.ZERO
 
 # Snapshot buffer and render clock
 var _snaps: Array[Dictionary] = []
-var _render_clock := 0.0
+var _render_clock = 0.0
 var _visual_pos: Vector3
 var _visual_q: Quaternion = Quaternion.IDENTITY
-var _last_visual_pos_xz := Vector2.ZERO
+var _last_visual_pos_xz = Vector2.ZERO
 
 # Client prediction state (owned pawn)
 var _pred_active: bool = false
@@ -107,6 +107,7 @@ var _diag_timer: float = 0.0
 func _ready() -> void:
  motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
  floor_snap_length = 2.0
+ add_to_group("combatants")
  if visual and visual_top_level_owned_only and owner_peer_id == multiplayer.get_unique_id():
   visual.set_as_top_level(true)
  _visual_pos = global_position
@@ -146,11 +147,12 @@ func _process(dt: float) -> void:
   visual.global_transform = Transform3D(_pred_rot, _pred_pos)
   
   # owned-pawn diagnostic print every ~0.33s
- _diag_timer += dt
- if _diag_timer >= 0.33:
-  _diag_timer = 0.0
-  var diff := (visual.global_position - global_position).length()
-  print("owned vis-root diff=", String.num(diff, 4))
+ if debug_movement:
+  _diag_timer += dt
+  if _diag_timer >= 0.33:
+   _diag_timer = 0.0
+   var diff = (visual.global_position - global_position).length()
+   print("owned vis-root diff=", String.num(diff, 4))
   
   
   
@@ -337,14 +339,14 @@ func _physics_process(delta: float) -> void:
     if dir.length() > 0.0001:
      look_at(global_position + Vector3(dir.x, 0.0, dir.z), Vector3.UP, true)
    else:
-    var cur := global_transform.basis.z
+    var cur = global_transform.basis.z
     cur.y = 0.0
     if cur.length() > 0.0001:
      cur = cur.normalized()
-    var newf := cur.lerp(Vector3(dir.x, 0.0, dir.z).normalized(), clamp(delta * dir_smooth, 0.0, 1.0)).normalized()
+    var newf = cur.lerp(Vector3(dir.x, 0.0, dir.z).normalized(), clamp(delta * dir_smooth, 0.0, 1.0)).normalized()
     look_at(global_position + newf, Vector3.UP, true)
  else:
-  var xz := Vector2(velocity.x, velocity.z)
+  var xz = Vector2(velocity.x, velocity.z)
   if xz.length() > 0.0:
    xz = xz.move_toward(Vector2.ZERO, max_speed * 10.0 * delta)
   velocity.x = xz.x
@@ -548,7 +550,7 @@ func client_predict_to(new_location: Vector3) -> void:
 
 # Helper: yaw (radians) to Quaternion around UP axis
 func _yaw_to_quat(yaw: float) -> Quaternion:
- var b := Basis(Vector3.UP, yaw)
+ var b = Basis(Vector3.UP, yaw)
  return b.get_rotation_quaternion()
 
 # Attribute helper functions

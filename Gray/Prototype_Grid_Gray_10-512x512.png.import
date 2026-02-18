@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://yki0v1nyvqr8"
-path.s3tc="res://.godot/imported/Prototype_Grid_Gray_10-512x512.png-a15d80f82528b9754217ef0eff74e846.s3tc.ctex"
+path.s3tc="res://.godot/imported/Prototype_Grid_Gray_10-512x512.png-e8cfdd16da4060ff192e34cc659c62a8.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://GridTextures/512x512/Gray/Prototype_Grid_Gray_10-512x512.png"
-dest_files=["res://.godot/imported/Prototype_Grid_Gray_10-512x512.png-a15d80f82528b9754217ef0eff74e846.s3tc.ctex"]
+source_file="res://Gray/Prototype_Grid_Gray_10-512x512.png"
+dest_files=["res://.godot/imported/Prototype_Grid_Gray_10-512x512.png-e8cfdd16da4060ff192e34cc659c62a8.s3tc.ctex"]
 
 [params]
 

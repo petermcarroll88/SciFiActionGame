@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" load_steps=3 format=3 uid="uid://crodf1foe6nh6"]
+
+[ext_resource type="Script" uid="uid://cltgjvgccoryw" path="res://Scripts/item_def.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cawf61r0rr721" path="res://Resources/Abilities/icons/plasma_surge.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "ability_plasma_surge"
+display_name = "Plasma Surge"
+description = "Ability: Plasma Surge"
+stackable = false
+equip_slot = ""
+icon = ExtResource("2")
+item_kind = "ability"
+ability_id = "plasma_surge"
+weapon_type = ""
+primary_ability_id = ""
+stat_add = {}
+stat_mul = {}

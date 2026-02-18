@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bibkfp7mouax4"
-path="res://.godot/imported/Prototype_Grid_Gray_11-512x512.png-994be8d7e0b98e2f36b0fc41c7bfb380.ctex"
+path="res://.godot/imported/Prototype_Grid_Gray_11-512x512.png-a3b06465d05d1233dd609966a50900b5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://GridTextures/512x512/Gray/Prototype_Grid_Gray_11-512x512.png"
-dest_files=["res://.godot/imported/Prototype_Grid_Gray_11-512x512.png-994be8d7e0b98e2f36b0fc41c7bfb380.ctex"]
+source_file="res://Gray/Prototype_Grid_Gray_11-512x512.png"
+dest_files=["res://.godot/imported/Prototype_Grid_Gray_11-512x512.png-a3b06465d05d1233dd609966a50900b5.ctex"]
 
 [params]
 

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DebuffDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/abilities/debuff_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "chilled"
+display_name = "Chilled"
+description = "Cold slows movement and stiffens reactions."
+max_stacks = 4
+duration = 4.0
+tags = ["slow", "water"]

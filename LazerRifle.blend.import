@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://6ihye6ygkjf8"
-path="res://.godot/imported/LazerRifle.blend-b81238c8eedf40122e60ab1150c859b0.scn"
+uid="uid://d0oeokqic2dp"
+path="res://.godot/imported/LazerRifle.blend-8d958a56c1342d65b4a9cf8fb8fb39aa.scn"
 
 [deps]
 
-source_file="res://Scenes/LazerRifle.blend"
-dest_files=["res://.godot/imported/LazerRifle.blend-b81238c8eedf40122e60ab1150c859b0.scn"]
+source_file="res://LazerRifle.blend"
+dest_files=["res://.godot/imported/LazerRifle.blend-8d958a56c1342d65b4a9cf8fb8fb39aa.scn"]
 
 [params]
 

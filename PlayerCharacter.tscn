@@ -1,4 +1,4 @@
-[gd_scene load_steps=102 format=4 uid="uid://c0g2oe5d0py77"]
+[gd_scene load_steps=102 format=4 uid="uid://cw23350emgl5c"]
 
 [ext_resource type="Script" uid="uid://cuj0nj7uk2jq7" path="res://Scripts/player_character.gd" id="1_v7sut"]
 [ext_resource type="Texture2D" uid="uid://ggy58kiloci8" path="res://BlendFiles/Color_89496ac2-2878-4e19-9c7d-6fff93cdb55b.001.jpg" id="2_2getf"]

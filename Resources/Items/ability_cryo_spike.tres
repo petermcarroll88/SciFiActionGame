@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" load_steps=3 format=3 uid="uid://e3ro8b05tm07"]
+
+[ext_resource type="Script" uid="uid://cltgjvgccoryw" path="res://Scripts/item_def.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bgat3ursiq0pl" path="res://Resources/Abilities/icons/cryo_spike.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "ability_cryo_spike"
+display_name = "Cryo Spike"
+description = "Ability: Cryo Spike"
+stackable = false
+equip_slot = ""
+icon = ExtResource("2")
+item_kind = "ability"
+ability_id = "cryo_spike"
+weapon_type = ""
+primary_ability_id = ""
+stat_add = {}
+stat_mul = {}

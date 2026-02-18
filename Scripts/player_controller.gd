@@ -44,6 +44,8 @@ extends Camera3D
 @export var ignore_when_mouse_captured: bool = true
 @export var disable_when_rmb_down: bool = true
 @export var use_camera_axes: bool = false
+@export var debug_rmb_input: bool = false
+@export var debug_camera: bool = false
 
 # Bounds
 @export var clamp_to_bounds: bool = false
@@ -63,19 +65,16 @@ var _gizmo_instance: MeshInstance3D = null
 
 # Runtime camera state
 var _pending_target_path: NodePath = NodePath()
-var _pending_lock_intent := false
-var _pending_snap_on_lock := false
+var _pending_lock_intent = false
+var _pending_snap_on_lock = false
 var _target: Node3D = null
 var _vel: Vector3 = Vector3.ZERO
 var _awaiting_first_state: bool = false
-var _printed_debug := false
-var _printed_lock_debug := false
-var _printed_px_debug := false
+var _printed_debug = false
+var _printed_lock_debug = false
+var _printed_px_debug = false
 var _cam_follow_pos: Vector3 = Vector3.ZERO
 var _cam_follow_initialized: bool = false
-
-const PRIMARY_FIRE_ACTION: StringName = &"Ability1"
-const PRIMARY_EQUIP_SLOT: String = "Weapon"
 
 # Setup: camera, projection, pose
 func _ready() -> void:
@@ -83,6 +82,8 @@ func _ready() -> void:
  set_multiplayer_authority(multiplayer.get_unique_id(), true)
  scale = Vector3.ONE
  current = true
+ if debug_rmb_input:
+  print("[RMB DEBUG] enabled on camera ", get_path())
 
  # --- ORTHOGRAPHIC CAMERA ---
  projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -95,47 +96,29 @@ func _ready() -> void:
  v_offset = 0.0
 
  rotation_degrees = Vector3(pitch_deg, yaw_deg, roll_deg)
- var p := global_position
+ var p = global_position
  p.y = camera_world_y
  global_position = p
  _debug_once()
 
-# Input: firing, zoom, lock toggle, right-click move (RPC + prediction helper)
+ # Input: abilities, zoom, lock toggle, right-click move (RPC + prediction helper)
 func _unhandled_input(event: InputEvent) -> void:
- if event.is_action_pressed(PRIMARY_FIRE_ACTION):
-  if not _can_cast_primary_fire():
-   return
-  var aim := _raycast_ground()
-  if aim == Vector3.ZERO or _target == null:
-   return
-  var muzzle_xform := _muzzle_world()
-  var shooter_pos := muzzle_xform.origin
-  var aim_point := Vector3(aim.x, shooter_pos.y, aim.z)
-  var dir := (aim_point - shooter_pos).normalized()
-  if dir.length() < 0.5:
-   return
-  var opts := {
-   "speed": 60.0,
-   "gravity": 0.0,
-   "hit_mask": ((1 << 0) | (1 << 1)),
-   "lifetime": 3.0,
-   "anim": "shoot",
-   "muzzle_delay_ms": 0
-  }
-  var data := {
-   "shooter_path": _target.get_path(),
-   "dir": dir,
-   "opts": opts
-  }
-  if multiplayer.is_server():
-   game.request_fire(data)
-  game.request_fire.rpc_id(1, data)
+ if event.is_action_pressed("Ability1"):
+  _cast_slot(0, event)
+ if event.is_action_pressed("Ability2"):
+  _cast_slot(1, event)
+ if event.is_action_pressed("Ability3"):
+  _cast_slot(2, event)
+ if event.is_action_pressed("Ability4"):
+  _cast_slot(3, event)
+ if event.is_action_pressed("Ability5"):
+  _cast_slot(4, event)
 
  if event.is_action_pressed("LockCamera"):
-  var want_lock := not lock_to_target
+  var want_lock = not lock_to_target
   set_locked(want_lock, true)
   if want_lock:
-   var auth_id := -1
+   var auth_id = -1
    if _target != null:
     auth_id = _target.get_multiplayer_authority()
    print("[Camera ", multiplayer.get_unique_id(), "] Locked. target=", _target, " target_auth=", auth_id)
@@ -150,32 +133,31 @@ func _unhandled_input(event: InputEvent) -> void:
 
  # RMB click-to-move
  if event is InputEventMouseButton:
-  var mb2 := event as InputEventMouseButton
+  var mb2 = event as InputEventMouseButton
   if mb2.button_index == MOUSE_BUTTON_RIGHT and mb2.pressed:
-   var tgt := _raycast_ground()
+   if debug_rmb_input:
+    var hover = get_viewport().gui_get_hovered_control()
+    var hover_path = NodePath()
+    if hover:
+     hover_path = hover.get_path()
+    print("[RMB _unhandled] pos=", mb2.position, " handled=", get_viewport().is_input_handled(),
+     " hovered=", hover_path, " mouse_mode=", Input.get_mouse_mode())
+   var mouse_mode: int = Input.get_mouse_mode()
+   if mouse_mode == Input.MOUSE_MODE_CAPTURED:
+    if debug_rmb_input:
+     print("[RMB] blocked: mouse captured")
+    return
+   var tgt = _raycast_ground()
    if tgt == Vector3.ZERO:
+    if debug_rmb_input:
+     print("[RMB] blocked: raycast missed")
     return
    print("CLIENT ", multiplayer.get_unique_id(), " request_move target=", tgt)
    _send_move_request_and_predict(tgt)
 
-func _can_cast_primary_fire() -> bool:
- if _target == null:
-  return false
- var inventory := _target.get_node_or_null(^"Inventory")
- if not (inventory is InventoryComponent):
-  return false
- var equipped: Dictionary = inventory.get_equipment_slots()
- var weapon_id := String(equipped.get(PRIMARY_EQUIP_SLOT, ""))
- if weapon_id == "":
-  return false
- var def := inventory.get_item_def(weapon_id)
- if def == null:
-  return false
- return String(def.primary_ability_id) != ""
-
 # Public: set the pawn this camera should follow
 func set_follow_target(pawn_path: NodePath) -> void:
- var node := get_node_or_null(pawn_path)
+ var node = get_node_or_null(pawn_path)
  if node is Node3D:
   _apply_target(node)
   return
@@ -188,7 +170,7 @@ func _resolve_target_when_ready() -> void:
   await get_tree().process_frame
   if _pending_target_path == NodePath():
    return
-  var node := get_node_or_null(_pending_target_path)
+  var node = get_node_or_null(_pending_target_path)
   if node is Node3D:
    _pending_target_path = NodePath()
    _apply_target(node)
@@ -209,11 +191,12 @@ func _apply_target(node: Node3D) -> void:
    sig.disconnect(_on_target_first_state)
   sig.connect(_on_target_first_state)
  if _pending_lock_intent:
-  var snap := _pending_snap_on_lock
+  var snap = _pending_snap_on_lock
   _pending_lock_intent = false
   _pending_snap_on_lock = false
   set_locked(true, snap)
- print("[Cam ", multiplayer.get_unique_id(), "] anchor path=", anchor_relpath)
+ if debug_camera:
+  print("[Cam ", multiplayer.get_unique_id(), "] anchor path=", anchor_relpath)
 
 # First net state arrived: compute anchor and snap if locked
 func _on_target_first_state() -> void:
@@ -250,14 +233,14 @@ func _process(dt: float) -> void:
   _apply_follow(dt)
  else:
   _update_edge_scroll(dt)
- var pose := _build_pose(global_position)
+ var pose = _build_pose(global_position)
  global_transform = pose
  if clamp_to_bounds:
-  var p := global_position
+  var p = global_position
   p.x = clamp(p.x, bounds_min_xz.x, bounds_max_xz.x)
   p.z = clamp(p.z, bounds_min_xz.y, bounds_max_xz.y)
   global_position = p
- var active := get_viewport().get_camera_3d()
+ var active = get_viewport().get_camera_3d()
  if active != self:
   current = true
   push_warning("Another camera stole current this frame: " + str(active))
@@ -267,8 +250,8 @@ func _apply_follow(dt: float) -> void:
  if _target == null:
   return
 
- var a := _anchor_world()
- var desired := Vector3(a.x + follow_offset.x, camera_world_y, a.z + follow_offset.z)
+ var a = _anchor_world()
+ var desired = Vector3(a.x + follow_offset.x, camera_world_y, a.z + follow_offset.z)
 
  if not _cam_follow_initialized:
   _cam_follow_pos = desired
@@ -296,14 +279,14 @@ func _apply_follow(dt: float) -> void:
 func _snap_to_target() -> void:
  if _target == null:
   return
- var a := _anchor_world()
- var expect := Vector3(a.x + follow_offset.x, camera_world_y, a.z + follow_offset.z)
+ var a = _anchor_world()
+ var expect = Vector3(a.x + follow_offset.x, camera_world_y, a.z + follow_offset.z)
  _cam_follow_pos = expect
  _cam_follow_initialized = true
  global_transform = _build_pose(expect)
- if not _printed_lock_debug:
+ if not _printed_lock_debug and debug_camera:
   _printed_lock_debug = true
-  var dist := global_position.distance_to(Vector3(a.x, camera_world_y, a.z))
+  var dist = global_position.distance_to(Vector3(a.x, camera_world_y, a.z))
   print("[Cam ", multiplayer.get_unique_id(), "] LOCKED pose=", global_position,
         " anchor=", a, " dist_to_anchor=", dist, " (y fixed)")
   _print_pixels_per_meter(a)
@@ -317,7 +300,7 @@ func _verify_snap_next_frame(expect: Vector3) -> void:
 
 # Build exact transform from current XZ and fixed angles
 func _build_pose(pos: Vector3) -> Transform3D:
- var p_basis := Basis.from_euler(Vector3(deg_to_rad(pitch_deg), deg_to_rad(yaw_deg), deg_to_rad(roll_deg)))
+ var p_basis = Basis.from_euler(Vector3(deg_to_rad(pitch_deg), deg_to_rad(yaw_deg), deg_to_rad(roll_deg)))
  return Transform3D(p_basis, Vector3(pos.x, camera_world_y, pos.z))
 
 # Edge-scroll pan with acceleration and damping (speed scales with zoom)
@@ -328,18 +311,18 @@ func _update_edge_scroll(dt: float) -> void:
   or (disable_when_rmb_down and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
   _dampen_to_stop(dt)
   return
- var vp := get_viewport()
+ var vp = get_viewport()
  if vp == null:
   _dampen_to_stop(dt)
   return
- var rect := vp.get_visible_rect()
- var window_size := rect.size
+ var rect = vp.get_visible_rect()
+ var window_size = rect.size
  if window_size.x <= 0 or window_size.y <= 0:
   _dampen_to_stop(dt)
   return
- var mouse := vp.get_mouse_position()
- var deflect_x := 0.0
- var deflect_z := 0.0
+ var mouse = vp.get_mouse_position()
+ var deflect_x = 0.0
+ var deflect_z = 0.0
  if mouse.x <= float(edge_margin_px):
   deflect_x = -_edge_factor(mouse.x, edge_margin_px)
  elif mouse.x >= float(window_size.x - edge_margin_px):
@@ -366,16 +349,16 @@ func _update_edge_scroll(dt: float) -> void:
   right = right.normalized()
  if forward.length() > 0.0001:
   forward = forward.normalized()
- var desired_dir := right * deflect_x + forward * deflect_z
+ var desired_dir = right * deflect_x + forward * deflect_z
  if desired_dir.length() > 0.0001:
   desired_dir = desired_dir.normalized()
 
- var speed := _effective_pan_speed()
- var desired_vel := desired_dir * speed
+ var speed = _effective_pan_speed()
+ var desired_vel = desired_dir * speed
 
  var alpha : float = clamp(pan_accel * dt, 0.0, 1.0)
  _vel = _vel.lerp(desired_vel, alpha)
- var move := _vel * dt
+ var move = _vel * dt
  move.y = 0.0
  global_position += move
 
@@ -403,7 +386,7 @@ func _apply_zoom(delta_size: float) -> void:
  size = clamp(size + delta_size, ortho_size_min, ortho_size_max)
 
 func _effective_pan_speed() -> float:
- var denom := ortho_size_min
+ var denom = ortho_size_min
  if denom < 0.0001:
   denom = 0.0001
  return pan_speed_units_per_sec * (size / denom)
@@ -412,7 +395,7 @@ func _effective_pan_speed() -> float:
 func _compute_anchor_local() -> void:
  if _target == null:
   return
- var anchor := _target.get_node_or_null(anchor_relpath)
+ var anchor = _target.get_node_or_null(anchor_relpath)
  if anchor and anchor is Node3D:
   _anchor_local_pos = (anchor as Node3D).transform.origin
  else:
@@ -424,11 +407,11 @@ func _anchor_world() -> Vector3:
   return Vector3.ZERO
 
  if follow_owned_visual:
-  var vis := _owned_pawn_visual_or_null()
+  var vis = _owned_pawn_visual_or_null()
   if vis != null:
-   var pos := vis.global_position
+   var pos = vis.global_position
    if _anchor != null and is_instance_valid(_anchor):
-    var p_basis := vis.global_transform.basis
+    var p_basis = vis.global_transform.basis
     pos += p_basis * _anchor_local_pos
    return pos
 
@@ -440,7 +423,7 @@ func _anchor_world() -> Vector3:
 func _owned_pawn_visual_or_null() -> Node3D:
  if _target == null or not is_instance_valid(_target):
   return null
- var v := _target.get_node_or_null(^"Visual")
+ var v = _target.get_node_or_null(^"Visual")
  if v is Node3D:
   return v
  return null
@@ -471,29 +454,30 @@ func _bind_anchor_and_muzzle_async() -> void:
 func _try_bind_anchor_and_muzzle() -> void:
  if _target == null or not is_instance_valid(_target):
   return
- var a := _target.get_node_or_null(anchor_relpath)
+ var a = _target.get_node_or_null(anchor_relpath)
  if a is Node3D:
   _anchor = a
   _compute_anchor_local()
- var m := _target.get_node_or_null(muzzle_relpath)
+ var m = _target.get_node_or_null(muzzle_relpath)
  if m is Node3D:
   _muzzle = m
- if _anchor:
-  print("[Cam ", multiplayer.get_unique_id(), "] anchor=", _anchor.get_path())
- if _muzzle:
-  print("[Cam ", multiplayer.get_unique_id(), "] muzzle=", _muzzle.get_path())
+ if debug_camera:
+  if _anchor:
+   print("[Cam ", multiplayer.get_unique_id(), "] anchor=", _anchor.get_path())
+  if _muzzle:
+   print("[Cam ", multiplayer.get_unique_id(), "] muzzle=", _muzzle.get_path())
 
 # Raycast to ground under mouse
 func _raycast_ground() -> Vector3:
- var mouse_pos := get_viewport().get_mouse_position()
- var from := project_ray_origin(mouse_pos)
- var dir := project_ray_normal(mouse_pos)
- var to := from + dir * max_ray_distance
- var query := PhysicsRayQueryParameters3D.create(from, to)
+ var mouse_pos = get_viewport().get_mouse_position()
+ var from = project_ray_origin(mouse_pos)
+ var dir = project_ray_normal(mouse_pos)
+ var to = from + dir * max_ray_distance
+ var query = PhysicsRayQueryParameters3D.create(from, to)
  query.collide_with_areas = false
  query.collision_mask = ground_mask
- var space_state := get_world_3d().direct_space_state
- var result := space_state.intersect_ray(query)
+ var space_state = get_world_3d().direct_space_state
+ var result = space_state.intersect_ray(query)
  if result.has("position"):
   return result.position
  return Vector3.ZERO
@@ -503,25 +487,27 @@ func _debug_once() -> void:
  if _printed_debug:
   return
  _printed_debug = true
- var vp := get_viewport()
- var sz := Vector2.ZERO
+ var vp = get_viewport()
+ var sz = Vector2.ZERO
  if vp:
   sz = vp.get_visible_rect().size
- print("[Cam ", multiplayer.get_unique_id(), "] DIAG: ORTHO size=", size, " keep_aspect=", keep_aspect,
-       " near=", near, " far=", z_far_m, " Y=", camera_world_y,
-       " pitch/yaw/roll=", Vector3(pitch_deg, yaw_deg, roll_deg), " viewport=", sz)
+ if debug_camera:
+  print("[Cam ", multiplayer.get_unique_id(), "] DIAG: ORTHO size=", size, " keep_aspect=", keep_aspect,
+        " near=", near, " far=", z_far_m, " Y=", camera_world_y,
+        " pitch/yaw/roll=", Vector3(pitch_deg, yaw_deg, roll_deg), " viewport=", sz)
 
 # Print pixels-per-meter at a world anchor
 func _print_pixels_per_meter(a_world: Vector3) -> void:
  if _printed_px_debug:
   return
  _printed_px_debug = true
- var p0 := unproject_position(a_world)
- var p1 := unproject_position(a_world + Vector3(1,0,0))
- var p2 := unproject_position(a_world + Vector3(0,0,1))
- var ppm_x := (p1 - p0).length()
- var ppm_z := (p2 - p0).length()
- print("[Cam ", multiplayer.get_unique_id(), "] px_per_meter X=", ppm_x, " Z=", ppm_z)
+ var p0 = unproject_position(a_world)
+ var p1 = unproject_position(a_world + Vector3(1,0,0))
+ var p2 = unproject_position(a_world + Vector3(0,0,1))
+ var ppm_x = (p1 - p0).length()
+ var ppm_z = (p2 - p0).length()
+ if debug_camera:
+  print("[Cam ", multiplayer.get_unique_id(), "] px_per_meter X=", ppm_x, " Z=", ppm_z)
 
 # Ensure or update a simple 10m wire gizmo at anchor (optional)
 func _ensure_gizmo(a_world: Vector3) -> void:
@@ -535,8 +521,8 @@ func _ensure_gizmo(a_world: Vector3) -> void:
   add_child(_gizmo_instance)
  _gizmo.clear_surfaces()
  _gizmo.surface_begin(Mesh.PRIMITIVE_LINES)
- var half := 5.0
- var p := [
+ var half = 5.0
+ var p = [
   Vector3(-half, 0.01, -half), Vector3( half, 0.01, -half),
   Vector3( half, 0.01, -half), Vector3( half, 0.01,  half),
   Vector3( half, 0.01,  half), Vector3(-half, 0.01,  half),
@@ -546,29 +532,38 @@ func _ensure_gizmo(a_world: Vector3) -> void:
   _gizmo.surface_add_vertex(p[i])
   _gizmo.surface_add_vertex(p[i+1])
  _gizmo.surface_end()
- var t := Transform3D(Basis(), Vector3(a_world.x, a_world.y, a_world.z))
+ var t = Transform3D(Basis(), Vector3(a_world.x, a_world.y, a_world.z))
  _gizmo_instance.global_transform = t
 
 # Extra debug hotkeys (optional)
 func _input(event: InputEvent) -> void:
+ if debug_rmb_input and event is InputEventMouseButton:
+  var mb = event as InputEventMouseButton
+  if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+   var hover = get_viewport().gui_get_hovered_control()
+   var hover_path = NodePath()
+   if hover:
+    hover_path = hover.get_path()
+   print("[RMB _input] pos=", mb.position, " handled=", get_viewport().is_input_handled(),
+    " hovered=", hover_path, " mouse_mode=", Input.get_mouse_mode())
  if event.is_action_pressed("DebugCompare"):
-  var p_basis := Basis.from_euler(Vector3(deg_to_rad(pitch_deg), deg_to_rad(yaw_deg), deg_to_rad(roll_deg)))
-  var pose := Transform3D(p_basis, Vector3(0.0, camera_world_y, 0.0 + 7.0))
+  var p_basis = Basis.from_euler(Vector3(deg_to_rad(pitch_deg), deg_to_rad(yaw_deg), deg_to_rad(roll_deg)))
+  var pose = Transform3D(p_basis, Vector3(0.0, camera_world_y, 0.0 + 7.0))
   global_transform = pose
   current = true
   print("[Cam ", multiplayer.get_unique_id(), "] DEBUG COMPARE pose=", global_transform)
  if event.is_action_pressed("DebugProbe"):
-  var mouse := get_viewport().get_mouse_position()
-  var from := project_ray_origin(mouse)
-  var dir := project_ray_normal(mouse)
-  var to := from + dir * 5000.0
-  var q := PhysicsRayQueryParameters3D.create(from, to)
+  var mouse = get_viewport().get_mouse_position()
+  var from = project_ray_origin(mouse)
+  var dir = project_ray_normal(mouse)
+  var to = from + dir * 5000.0
+  var q = PhysicsRayQueryParameters3D.create(from, to)
   q.collide_with_areas = false
   q.collision_mask = 0xFFFFFFFF
-  var hit := get_world_3d().direct_space_state.intersect_ray(q)
+  var hit = get_world_3d().direct_space_state.intersect_ray(q)
   if hit.has("collider"):
    var n = hit["collider"]
-   var scale_str := ""
+   var scale_str = ""
    if n is Node3D:
     scale_str = " global_scale=" + str((n as Node3D).global_scale)
    print("[Cam ", multiplayer.get_unique_id(), "] hit=", n.get_path(), scale_str, " at ", hit["position"])
@@ -579,7 +574,35 @@ func _input(event: InputEvent) -> void:
 func _send_move_request_and_predict(target_world: Vector3) -> void:
  var gm: Node = get_node("/root/Main/Game")
  gm.rpc_id(1, "request_move", target_world)
- var spawner_path := "/root/Main/Game/character_spawner/%s" % str(multiplayer.get_unique_id())
- var pawn := get_node_or_null(spawner_path)
+ var spawner_path = "/root/Main/Game/character_spawner/%s" % str(multiplayer.get_unique_id())
+ var pawn = get_node_or_null(spawner_path)
  if pawn and pawn.has_method("client_predict_to"):
   pawn.client_predict_to(target_world)
+
+func _cast_slot(slot_index: int, event: InputEvent) -> void:
+ var ac = _get_ability_component()
+ if ac == null:
+  return
+ var caster_pos = Vector3.ZERO
+ if _target and is_instance_valid(_target):
+  caster_pos = _target.global_position
+ var alt_self = false
+ if event is InputEventKey:
+  alt_self = (event as InputEventKey).alt_pressed
+ else:
+  alt_self = Input.is_key_pressed(KEY_ALT)
+ var tgt = _raycast_ground()
+ if tgt == Vector3.ZERO or alt_self:
+  tgt = caster_pos
+ var dir = tgt - caster_pos
+ if dir.length() < 0.001:
+  dir = -global_transform.basis.z
+ ac.request_cast_slot(slot_index, tgt, dir, alt_self)
+
+func _get_ability_component() -> AbilityComponent:
+ if _target == null or not is_instance_valid(_target):
+  return null
+ var n = _target.get_node_or_null(^"AbilityComponent")
+ if n is AbilityComponent:
+  return n
+ return null

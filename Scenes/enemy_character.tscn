@@ -1,4 +1,4 @@
-[gd_scene load_steps=87 format=4 uid="uid://dgbdd6sqfeu57"]
+[gd_scene load_steps=88 format=4 uid="uid://dgbdd6sqfeu57"]
 
 [ext_resource type="Script" uid="uid://v45c7s1t017y" path="res://Scripts/enemy_character.gd" id="1_5k6cu"]
 [ext_resource type="Script" uid="uid://dusl6yqsu2b0f" path="res://Scripts/attribute_handler.gd" id="1_sqa42"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://d2rywnwvwn48h" path="res://BlendFiles/LazerRifle.blend" id="4_umhxm"]
 [ext_resource type="Script" uid="uid://bj8iuop7fjspr" path="res://Scripts/nameplate3D.gd" id="6_n37lv"]
 [ext_resource type="Script" uid="uid://dnvkkq4xsgvc4" path="res://Scripts/stats_component.gd" id="7_stats"]
+[ext_resource type="Script" uid="uid://d32fvwb2x8niu" path="res://Scripts/status_component.gd" id="7_status"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_w4pgr"]
 
@@ -15353,6 +15354,9 @@ metadata/_custom_type_script = "uid://dusl6yqsu2b0f"
 
 [node name="Stats" type="Node" parent="."]
 script = ExtResource("7_stats")
+
+[node name="Status" type="Node" parent="."]
+script = ExtResource("7_status")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
 

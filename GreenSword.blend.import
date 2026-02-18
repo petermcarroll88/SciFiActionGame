@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://l3grtis04av7"
-path="res://.godot/imported/GreenSword.blend-602cb20a0b0c493d794ffe1c1ffc737f.scn"
+uid="uid://bpiaoa56vn0vv"
+path="res://.godot/imported/GreenSword.blend-d497f3456c42bb2998a819e35c0c4f5d.scn"
 
 [deps]
 
-source_file="res://BlendFiles/GreenSword.blend"
-dest_files=["res://.godot/imported/GreenSword.blend-602cb20a0b0c493d794ffe1c1ffc737f.scn"]
+source_file="res://GreenSword.blend"
+dest_files=["res://.godot/imported/GreenSword.blend-d497f3456c42bb2998a819e35c0c4f5d.scn"]
 
 [params]
 

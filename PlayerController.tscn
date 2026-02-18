@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://chg3l0r0lk7j3"]
+[gd_scene load_steps=2 format=3 uid="uid://b04m8c0vl5ibe"]
 
 [ext_resource type="Script" uid="uid://b1te2lhllrhjc" path="res://Scripts/player_controller.gd" id="1_3dbmw"]
 

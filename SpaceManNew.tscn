@@ -1,4 +1,4 @@
-[gd_scene load_steps=81 format=4 uid="uid://ddwvghrbuuwca"]
+[gd_scene load_steps=81 format=4 uid="uid://bscitcm68eytr"]
 
 [ext_resource type="Texture2D" uid="uid://ci5yy6hpqx6h6" path="res://BlenderFiles/SciFiGameAssets/textures/Color_89496ac2-2878-4e19-9c7d-6fff93cdb55b.001.jpg" id="1_twb5g"]
 [ext_resource type="PackedScene" uid="uid://l3grtis04av7" path="res://BlenderFiles/SciFiGameAssets/GreenSword.blend" id="2_5ho52"]
