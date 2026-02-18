@@ -9,6 +9,8 @@ display_name = "Plasma Rifle"
 description = "Standard issue rifle with stable energy output."
 stackable = false
 equip_slot = "Weapon"
+primary_ability_id = "old_fire_projectile"
+primary_ability_label = "Rifle Shot"
 stat_add = {
 "damage": 12.0
 }
