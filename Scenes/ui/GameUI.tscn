@@ -1,7 +1,19 @@
-[gd_scene load_steps=3 format=3 uid="uid://b2g2n5f1u1ui0"]
+[gd_scene load_steps=9 format=3 uid="uid://b2g2n5f1u1ui0"]
 
 [ext_resource type="Script" uid="uid://xaeo8v7s42k" path="res://Scripts/game_ui.gd" id="1_gameui"]
 [ext_resource type="PackedScene" uid="uid://btk8o0xq4wfij" path="res://Scenes/player_ui.tscn" id="2_playerui"]
+[ext_resource type="Texture2D" uid="uid://bpgogugd8wlac" path="res://UI BackgroundTextures/LargeTallBox.png" id="3_largetall"]
+[ext_resource type="Texture2D" uid="uid://bq6rwgkxnbp0g" path="res://UI BackgroundTextures/MediumWideBox.png" id="4_mediumwide"]
+[ext_resource type="Texture2D" uid="uid://k0w3hbrpmhes" path="res://UI BackgroundTextures/MediumShortBox.png" id="5_mediumshort"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_invpanel"]
+texture = ExtResource("3_largetall")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_menupanel"]
+texture = ExtResource("4_mediumwide")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_menubutton"]
+texture = ExtResource("5_mediumshort")
 
 [node name="GameUI" type="CanvasLayer"]
 script = ExtResource("1_gameui")
@@ -33,6 +45,7 @@ anchor_left = 0.04
 anchor_top = 0.08
 anchor_right = 0.52
 anchor_bottom = 0.9
+theme_override_styles/panel = SubResource("StyleBoxTexture_invpanel")
 
 [node name="InventoryMargin" type="MarginContainer" parent="Root/InventoryPanel"]
 layout_mode = 2
@@ -75,6 +88,7 @@ anchor_left = 0.54
 anchor_top = 0.08
 anchor_right = 0.96
 anchor_bottom = 0.9
+theme_override_styles/panel = SubResource("StyleBoxTexture_invpanel")
 
 [node name="CharacterMargin" type="MarginContainer" parent="Root/CharacterPanel"]
 layout_mode = 2
@@ -125,6 +139,7 @@ anchor_left = 0.3
 anchor_top = 0.2
 anchor_right = 0.7
 anchor_bottom = 0.8
+theme_override_styles/panel = SubResource("StyleBoxTexture_menupanel")
 
 [node name="MenuVBox" type="VBoxContainer" parent="Root/MenuPanel"]
 layout_mode = 2
@@ -137,22 +152,37 @@ text = "Menu"
 
 [node name="Resume" type="Button" parent="Root/MenuPanel/MenuVBox"]
 layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBoxTexture_menubutton")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_menubutton")
+theme_override_styles/normal = SubResource("StyleBoxTexture_menubutton")
 text = "Resume"
 
 [node name="LoadSave" type="Button" parent="Root/MenuPanel/MenuVBox"]
 layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBoxTexture_menubutton")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_menubutton")
+theme_override_styles/normal = SubResource("StyleBoxTexture_menubutton")
 text = "Load Save"
 
 [node name="Options" type="Button" parent="Root/MenuPanel/MenuVBox"]
 layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBoxTexture_menubutton")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_menubutton")
+theme_override_styles/normal = SubResource("StyleBoxTexture_menubutton")
 text = "Options"
 
 [node name="LeaveSession" type="Button" parent="Root/MenuPanel/MenuVBox"]
 layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBoxTexture_menubutton")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_menubutton")
+theme_override_styles/normal = SubResource("StyleBoxTexture_menubutton")
 text = "Leave Session"
 
 [node name="ExitGame" type="Button" parent="Root/MenuPanel/MenuVBox"]
 layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBoxTexture_menubutton")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_menubutton")
+theme_override_styles/normal = SubResource("StyleBoxTexture_menubutton")
 text = "Exit Game"
 
 [connection signal="pressed" from="Root/MenuPanel/MenuVBox/Resume" to="." method="_on_resume_pressed"]

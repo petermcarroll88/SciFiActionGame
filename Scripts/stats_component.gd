@@ -6,8 +6,8 @@ signal stats_changed
 
 @export var base_stats: Dictionary = {
  "max_health": 100.0,
- "max_resource": 100.0,
- "damage": 20.0
+ "max_resource": 1000.0,
+ "damage": 10.0
 }
 
 var _mods: Dictionary = {} # source_id -> {"add": {}, "mul": {}}

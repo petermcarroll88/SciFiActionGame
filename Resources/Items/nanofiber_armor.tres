@@ -9,6 +9,10 @@ display_name = "Nanofiber Armor"
 description = "Light armor weave that increases survivability."
 stackable = false
 equip_slot = "Chest"
+item_kind = "generic"
+ability_id = ""
+weapon_type = ""
+primary_ability_id = ""
 stat_add = {
 "max_health": 25.0
 }

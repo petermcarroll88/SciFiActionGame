@@ -36,6 +36,10 @@ func _ready() -> void:
  if _stats:
   _stats.stats_changed.connect(_on_stats_changed)
   _on_stats_changed()
+ if multiplayer.is_server():
+  health = _max_health_total()
+  resource = _max_resource_total()
+  is_alive = true
  set_process(multiplayer.is_server())
  if multiplayer.is_server():
   get_tree().create_timer(0.1).timeout.connect(func():
@@ -105,6 +109,15 @@ func client_refund_resource(amount: float) -> void:
   return
  resource = min(resource + amount, _max_resource_total())
  resource_changed.emit(resource, _max_resource_total())
+
+func restore_full() -> void:
+ if not multiplayer.is_server():
+  return
+ health = _max_health_total()
+ resource = _max_resource_total()
+ is_alive = true
+ _broadcast_health()
+ _broadcast_resource()
 
 func request_resource_gain(amount: float) -> bool:
  if not multiplayer.is_server():

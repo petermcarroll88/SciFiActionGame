@@ -1,4 +1,3 @@
-cat > AGENTS.md << 'EOF'
 # AGENTS.md — Godot 4.4.1 Multiplayer ARPG
 
 ## Project facts
@@ -29,4 +28,17 @@ cat > AGENTS.md << 'EOF'
 ## Naming
 - Scripts: PascalCase for class_name, snake_case for file names if consistent with repo.
 - Signals: snake_case.
-EOF
+
+## Ability workflow (suggested)
+- Define ability in `Resources/Abilities/defs/` and add to `Resources/Abilities/ability_library.tres`.
+- Create an item in `Resources/Items/` if the ability should appear in inventory.
+- Add item to `Scenes/PlayerCharacter.tscn` inventory `item_defs` and `starter_item_ids` for testing.
+- For projectile abilities:
+  - Use `AbilityComponent` to route to a projectile fire function.
+  - Send gameplay params via `GameManager.request_fire` and map to `Projectile` fields.
+  - Keep visuals (orb/ring) in `Projectile` to avoid duplicating scenes.
+- For AOE or on-hit effects:
+  - Use `Projectile` to apply damage and debuffs via `StatusComponent`.
+
+## Session notes
+- Maintain a short `LAST_SESSION.md` summary after each major change set.

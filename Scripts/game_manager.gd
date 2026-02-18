@@ -134,8 +134,22 @@ func _spawn_projectile(data: Dictionary) -> Node:
  var lifetime: float = data.get("lifetime", 3.0)
  var damage: float = data.get("damage", 20.0)
  var damage_type: String = String(data.get("damage_type", "projectile"))
+ var visual_scale: float = data.get("visual_scale", 1.0)
+ var orb_ring_radius: float = data.get("orb_ring_radius", 0.0)
+ var orb_ring_color: Color = Color(0.4, 0.7, 1.0, 0.45)
+ var debuff_id: String = String(data.get("debuff_id", ""))
+ var debuff_duration: float = data.get("debuff_duration", 0.0)
+ var debuff_stacks: int = data.get("debuff_stacks", 1)
+ if data.has("orb_ring_color") and typeof(data["orb_ring_color"]) == TYPE_COLOR:
+  orb_ring_color = data["orb_ring_color"]
 
  # Apply to projectile
+ p.visual_scale = visual_scale
+ p.orb_ring_radius = orb_ring_radius
+ p.orb_ring_color = orb_ring_color
+ p.debuff_id = debuff_id
+ p.debuff_duration = debuff_duration
+ p.debuff_stacks = debuff_stacks
  p.setup(muzzle_xform, dir, owner_id, speed)
  p.gravity = gravity
  p.hit_mask = hit_mask
@@ -202,6 +216,12 @@ func request_fire(data: Dictionary) -> void:
   "damage":       opts.get("damage", dmg),
   "damage_type":  opts.get("damage_type", "projectile"),
   "anim":         opts.get("anim", "shoot"),
+  "visual_scale": opts.get("visual_scale", 1.0),
+  "orb_ring_radius": opts.get("orb_ring_radius", 0.0),
+  "orb_ring_color": opts.get("orb_ring_color", Color(0.4, 0.7, 1.0, 0.45)),
+  "debuff_id": opts.get("debuff_id", ""),
+  "debuff_duration": opts.get("debuff_duration", 0.0),
+  "debuff_stacks": opts.get("debuff_stacks", 1),
 
   # optional sync helpers
   "server_fire_ms":  Time.get_ticks_msec(),

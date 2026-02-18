@@ -1,9 +1,10 @@
-[gd_scene load_steps=10 format=3 uid="uid://btk8o0xq4wfij"]
+[gd_scene load_steps=12 format=3 uid="uid://btk8o0xq4wfij"]
 
 [ext_resource type="Texture2D" uid="uid://c2upu35eeeouo" path="res://UI BackgroundTextures/PlayerStatBlockFlipped.png" id="1_qipxh"]
 [ext_resource type="Texture2D" uid="uid://dcgqvsr1rble2" path="res://UI BackgroundTextures/MediumSquareBox.png" id="2_46yqn"]
 [ext_resource type="Texture2D" uid="uid://ckxvn80bc8out" path="res://UI BackgroundTextures/ActionBar5Buttons.png" id="3_vi3dy"]
 [ext_resource type="Script" uid="uid://ca7b1qn6y25ie" path="res://Scripts/action_bar_slot_button.gd" id="4_actionbar"]
+[ext_resource type="Texture2D" uid="uid://bwist16vycuxj" path="res://UI BackgroundTextures/SingleActionbarButton.png" id="5_singleaction"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_dxtgh"]
 texture = ExtResource("1_qipxh")
@@ -17,6 +18,9 @@ texture = ExtResource("2_46yqn")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_uflt7"]
 texture = ExtResource("3_vi3dy")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_action_button"]
+texture = ExtResource("5_singleaction")
 
 [node name="PlayerUI" type="Control"]
 layout_mode = 3
@@ -116,24 +120,39 @@ theme_override_constants/separation = 18
 [node name="Ability1" type="Button" parent="ActionBar/HBoxContainer"]
 custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBoxTexture_action_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_action_button")
+theme_override_styles/normal = SubResource("StyleBoxTexture_action_button")
 script = ExtResource("4_actionbar")
 
 [node name="Ability2" type="Button" parent="ActionBar/HBoxContainer"]
 custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBoxTexture_action_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_action_button")
+theme_override_styles/normal = SubResource("StyleBoxTexture_action_button")
 script = ExtResource("4_actionbar")
 
 [node name="Ability3" type="Button" parent="ActionBar/HBoxContainer"]
 custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBoxTexture_action_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_action_button")
+theme_override_styles/normal = SubResource("StyleBoxTexture_action_button")
 script = ExtResource("4_actionbar")
 
 [node name="Ability4" type="Button" parent="ActionBar/HBoxContainer"]
 custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBoxTexture_action_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_action_button")
+theme_override_styles/normal = SubResource("StyleBoxTexture_action_button")
 script = ExtResource("4_actionbar")
 
 [node name="Ability5" type="Button" parent="ActionBar/HBoxContainer"]
 custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBoxTexture_action_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_action_button")
+theme_override_styles/normal = SubResource("StyleBoxTexture_action_button")
 script = ExtResource("4_actionbar")

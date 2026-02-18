@@ -13,6 +13,14 @@ signal impacted(target: Object, position: Vector3, normal: Vector3)
 
 @export var face_on_spawn: bool = true
 @export var face_velocity_during_flight: bool = true
+@export var visual_scale: float = 1.0
+@export var orb_ring_scene: PackedScene = preload("res://Scenes/abilities/vfx/ability_ring.tscn")
+@export var orb_ring_radius: float = 0.0
+@export var orb_ring_color: Color = Color(0.4, 0.7, 1.0, 0.45)
+@export var debuff_id: String = ""
+@export var debuff_duration: float = 0.0
+@export var debuff_stacks: int = 1
+@export var debuff_max_stacks: int = 4
 
 # Optional: have it track a specific node for facing
 @export var track_target_path: NodePath
@@ -30,6 +38,8 @@ var _alive = false
 var owner_peer_id = 0
 var _exclude: Array = []
 var _pending_setup: Dictionary
+var _orb_ring: Node3D
+var _orb_mesh: MeshInstance3D
 
 func _basis_from_dir(dir: Vector3) -> Basis:
  var f = dir.normalized()
@@ -58,6 +68,7 @@ func _do_setup(muzzle_transform: Transform3D, dir: Vector3, owner_id: int, p_spe
  else:
   xf = Transform3D(muzzle_transform.basis, muzzle_transform.origin)
  global_transform = xf
+ scale = Vector3.ONE * max(0.01, visual_scale)
 
  var v_speed: float = speed
  if p_speed > 0.0:
@@ -69,6 +80,8 @@ func _do_setup(muzzle_transform: Transform3D, dir: Vector3, owner_id: int, p_spe
  _alive = true
  owner_peer_id = owner_id
  $GPUParticles3D.emitting = true
+ _apply_orb_ring()
+ _apply_orb_mesh()
 
 func _ready() -> void:
  if track_target_path != NodePath():
@@ -89,6 +102,49 @@ func _ready() -> void:
 func set_exclude(body: CollisionObject3D) -> void:
  if body:
   _exclude = [body.get_rid()]
+
+func _apply_orb_ring() -> void:
+ if orb_ring_radius <= 0.0:
+  return
+ if orb_ring_scene == null:
+  return
+ if _orb_ring == null:
+  var inst = orb_ring_scene.instantiate()
+  if inst is Node3D:
+   _orb_ring = inst as Node3D
+   add_child(_orb_ring)
+ if _orb_ring == null:
+  return
+ _orb_ring.position = Vector3.ZERO
+ _orb_ring.scale = Vector3(orb_ring_radius, 1.0, orb_ring_radius)
+ if _orb_ring is MeshInstance3D:
+  var mi = _orb_ring as MeshInstance3D
+  var mat := StandardMaterial3D.new()
+  mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+  mat.albedo_color = orb_ring_color
+  mi.material_override = mat
+
+func _apply_orb_mesh() -> void:
+ if orb_ring_radius <= 0.0:
+  return
+ var trail = get_node_or_null("MeshInstance3D")
+ if trail:
+  trail.visible = false
+ if $GPUParticles3D:
+  $GPUParticles3D.visible = false
+ if _orb_mesh == null:
+  _orb_mesh = MeshInstance3D.new()
+  var mesh := SphereMesh.new()
+  mesh.radius = 0.35
+  mesh.height = 0.7
+  _orb_mesh.mesh = mesh
+  var mat := StandardMaterial3D.new()
+  mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+  mat.albedo_color = Color(0.6, 0.8, 1.0, 0.8)
+  mat.emission = Color(0.3, 0.6, 1.0, 1.0)
+  mat.emission_energy_multiplier = 1.2
+  _orb_mesh.material_override = mat
+  add_child(_orb_mesh)
 
 func _physics_process(delta: float) -> void:
  if not _alive:
@@ -149,6 +205,10 @@ func _server_on_hit(hit: Dictionary) -> void:
     "source_owner": owner_peer_id
    }
    ah.request_damage(tag)
+  if debuff_id != "":
+   var status = _resolve_status(collider)
+   if status:
+    status.apply_debuff(debuff_id, max(1, debuff_stacks), max(0.1, debuff_duration), max(1, debuff_max_stacks))
  emit_signal("impacted",
   hit.get("collider"),
   hit.get("position", global_position),
@@ -169,6 +229,17 @@ func _resolve_attribute_handler(o: Object) -> AttributeHandler:
   var h = n.get_node_or_null(^"AttributeHandler")
   if h is AttributeHandler:
    return h
+  n = n.get_parent()
+ return null
+
+func _resolve_status(o: Object) -> StatusComponent:
+ if o == null:
+  return null
+ var n = o
+ while n and n is Node:
+  var s = n.get_node_or_null(^"Status")
+  if s is StatusComponent:
+   return s
   n = n.get_parent()
  return null
 func _server_despawn(_hit: Dictionary) -> void:

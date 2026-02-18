@@ -4,6 +4,7 @@ class_name SaveManager
 @export var save_slot: String = "slot1"
 @export var autosave: bool = true
 @export var autosave_delay_sec: float = 0.5
+@export var force_test_stats: bool = true
 
 var _pending: Dictionary = {} # peer_id -> bool
 
@@ -72,10 +73,25 @@ func load_player(peer_id: int, stats: StatsComponent, inv: InventoryComponent, a
  var data: Dictionary = parsed as Dictionary
  if stats and data.has("stats"):
   stats.from_dict(data["stats"])
+ if stats and force_test_stats:
+  stats.set_base_stats({
+   "max_health": 100.0,
+   "max_resource": 1000.0,
+   "damage": 10.0
+  })
  if inv and data.has("inventory"):
   inv.from_dict(data["inventory"])
+  if inv.get_count("ability_cryo_drone_orb") <= 0:
+   inv.add_item("ability_cryo_drone_orb", 1)
  if attrs and data.has("attributes"):
   attrs.from_dict(data["attributes"])
+ if peer_id == multiplayer.get_unique_id():
+  if inv:
+   inv.clear_equipment()
+   if inv.get_count("plasma_rifle") <= 0:
+    inv.add_item("plasma_rifle", 1)
+  if attrs:
+   attrs.restore_full()
 
 @rpc("any_peer", "call_local", "reliable")
 func request_load(peer_id: int, pawn_path: NodePath) -> void:

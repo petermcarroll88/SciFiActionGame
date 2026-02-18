@@ -14,6 +14,6 @@ ability_id = ""
 weapon_type = "rifle"
 primary_ability_id = "rifle_primary"
 stat_add = {
-"damage": 12.0
+"damage": 10.0
 }
 stat_mul = {}

@@ -1,11 +1,12 @@
 extends Node
 class_name AbilityComponent
 
-const BASE_DAMAGE_STAT: float = 20.0
+const BASE_DAMAGE_STAT: float = 10.0
 
 @export var ability_library: AbilityLibrary = preload("res://Resources/Abilities/ability_library.tres")
 
 var _cooldowns: Dictionary = {} # ability_id -> time remaining
+var _cooldown_durations: Dictionary = {} # ability_id -> duration
 var _slots: PackedStringArray = PackedStringArray(["", "", "", "", ""])
 
 var _caster: Node3D
@@ -27,6 +28,7 @@ func _process(dt: float) -> void:
   var v: float = float(_cooldowns[k]) - dt
   if v <= 0.0:
    _cooldowns.erase(k)
+   _cooldown_durations.erase(k)
   else:
    _cooldowns[k] = v
 
@@ -81,15 +83,15 @@ func _request_cast(ability_id: String, target_pos: Vector3, target_dir: Vector3,
  var def: AbilityDef = _get_def(ability_id)
  if def == null:
   return
+ if multiplayer.is_server():
+  server_cast(ability_id, target_pos, target_dir, self_target)
+  return
  _start_cooldown(ability_id, def.cooldown)
  if _attributes and def.mana_cost > 0.0:
   _attributes.client_spend_resource(def.mana_cost)
- if not _is_projectile_primary(def):
+ if not _is_projectile_ability(def):
   _spawn_vfx(def, target_pos)
- if multiplayer.is_server():
-  server_cast(ability_id, target_pos, target_dir, self_target)
- else:
-  server_cast.rpc_id(1, ability_id, target_pos, target_dir, self_target)
+ server_cast.rpc_id(1, ability_id, target_pos, target_dir, self_target)
 
 @rpc("any_peer", "reliable")
 func server_cast(ability_id: String, target_pos: Vector3, target_dir: Vector3, self_target: bool) -> void:
@@ -117,7 +119,7 @@ func server_cast(ability_id: String, target_pos: Vector3, target_dir: Vector3, s
    return
  _start_cooldown(ability_id, def.cooldown)
  _apply_ability(def, target_pos, target_dir, self_target)
- if not _is_projectile_primary(def):
+ if not _is_projectile_ability(def):
   _broadcast_vfx.rpc(ability_id, target_pos, target_dir)
 
 @rpc("authority", "reliable", "call_local")
@@ -150,8 +152,8 @@ func _spawn_vfx(def: AbilityDef, pos: Vector3) -> void:
   )
 
 func _apply_ability(def: AbilityDef, target_pos: Vector3, target_dir: Vector3, self_target: bool) -> void:
- if _is_projectile_primary(def):
-  _fire_projectile_primary(def, target_dir)
+ if _is_projectile_ability(def):
+  _fire_projectile(def, target_dir)
   return
  var mode: String = _resolve_target_mode(def, self_target)
  var origin = Vector3.ZERO
@@ -233,10 +235,20 @@ func _apply_effect(eff: AbilityEffect, def: AbilityDef, targets: Array) -> void:
    "knockback":
     pass
 
-func _is_projectile_primary(def: AbilityDef) -> bool:
+func _is_projectile_ability(def: AbilityDef) -> bool:
  if def == null:
   return false
- return def.id == "rifle_primary"
+ return def.id == "rifle_primary" or def.id == "cryo_drone_orb"
+
+func _fire_projectile(def: AbilityDef, target_dir: Vector3) -> void:
+ if def == null:
+  return
+ if def.id == "rifle_primary":
+  _fire_projectile_primary(def, target_dir)
+  return
+ if def.id == "cryo_drone_orb":
+  _fire_projectile_cryo_orb(def, target_dir)
+  return
 
 func _fire_projectile_primary(def: AbilityDef, target_dir: Vector3) -> void:
  if not multiplayer.is_server():
@@ -273,6 +285,61 @@ func _fire_projectile_primary(def: AbilityDef, target_dir: Vector3) -> void:
    "radius": 0.0,
    "lifetime": 3.0,
    "anim": "shoot"
+  }
+ }
+ gm.request_fire(data)
+
+func _fire_projectile_cryo_orb(def: AbilityDef, target_dir: Vector3) -> void:
+ if not multiplayer.is_server():
+  return
+ var gm: Node = get_node_or_null("/root/Main/Game")
+ if gm == null:
+  return
+ if _caster == null:
+  return
+ var dir: Vector3 = Vector3(target_dir.x, 0.0, target_dir.z)
+ if dir.length() < 0.001:
+  dir = -_caster.global_transform.basis.z
+ dir = dir.normalized()
+ var damage: float = 10.0
+ var debuff_id: String = ""
+ var debuff_duration: float = 0.0
+ var debuff_stacks: int = 1
+ for eff in def.effects:
+  if eff and eff.effect_type == "damage":
+   var base: float = eff.magnitude
+   var dmg_stat: float = BASE_DAMAGE_STAT
+   if _stats:
+    dmg_stat = _stats.get_stat("damage", BASE_DAMAGE_STAT)
+   var scale: float = max(0.1, dmg_stat / BASE_DAMAGE_STAT)
+   damage = base * scale
+  if eff and eff.effect_type == "debuff":
+   if eff.extra.has("debuff_id"):
+    debuff_id = String(eff.extra.get("debuff_id", ""))
+   if debuff_id == "":
+    debuff_id = def.debuff_id
+   debuff_duration = eff.duration
+   debuff_stacks = max(1, eff.stacks)
+ var ring_radius: float = max(0.5, def.area_radius_m)
+ var data: Dictionary = {
+  "shooter_path": _caster.get_path(),
+  "dir": dir,
+  "muzzle_delay": 0.12,
+  "opts": {
+   "damage": damage,
+   "damage_type": def.damage_type,
+   "speed": 18.0,
+   "gravity": 0.0,
+   "hit_mask": ((1 << 0) | (1 << 1)),
+   "radius": 0.5,
+   "lifetime": 4.0,
+   "anim": "shoot",
+   "visual_scale": 1.6,
+   "orb_ring_radius": ring_radius,
+   "orb_ring_color": Color(0.4, 0.7, 1.0, 0.45),
+   "debuff_id": debuff_id,
+   "debuff_duration": debuff_duration,
+   "debuff_stacks": debuff_stacks
   }
  }
  gm.request_fire(data)
@@ -352,6 +419,18 @@ func _start_cooldown(ability_id: String, cd: float) -> void:
  if cd <= 0.0:
   return
  _cooldowns[ability_id] = cd
+ _cooldown_durations[ability_id] = cd
+
+func get_cooldown_ratio(ability_id: String) -> float:
+ if ability_id == "":
+  return 0.0
+ if not _cooldowns.has(ability_id):
+  return 0.0
+ var remaining: float = float(_cooldowns[ability_id])
+ var duration: float = float(_cooldown_durations.get(ability_id, 0.0))
+ if duration <= 0.0:
+  return 0.0
+ return clamp(remaining / duration, 0.0, 1.0)
 
 func _get_def(ability_id: String) -> AbilityDef:
  if ability_library == null:

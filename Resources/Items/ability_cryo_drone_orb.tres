@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" load_steps=3 format=3 uid="uid://cjphq35ge87a"]
+
+[ext_resource type="Script" uid="uid://cltgjvgccoryw" path="res://Scripts/item_def.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://c8i3xwslybo4k" path="res://Resources/Abilities/icons/cryo_drone_orb.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "ability_cryo_drone_orb"
+display_name = "Cryo Drone Orb"
+description = "Ability: Cryo Drone Orb"
+stackable = false
+equip_slot = ""
+icon = ExtResource("2")
+item_kind = "ability"
+ability_id = "cryo_drone_orb"
+weapon_type = ""
+primary_ability_id = ""
+stat_add = {}
+stat_mul = {}

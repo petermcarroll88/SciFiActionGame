@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="DebuffDef" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DebuffDef" load_steps=2 format=3 uid="uid://c2pptg6abnwfi"]
 
-[ext_resource type="Script" path="res://Scripts/abilities/debuff_def.gd" id="1"]
+[ext_resource type="Script" uid="uid://14iqrgunptw1" path="res://Scripts/abilities/debuff_def.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
@@ -9,4 +9,4 @@ display_name = "Burning"
 description = "Searing damage over time; detonates on expiry."
 max_stacks = 20
 duration = 4.0
-tags = ["dot", "fire"]
+tags = Array[String](["dot", "fire"])

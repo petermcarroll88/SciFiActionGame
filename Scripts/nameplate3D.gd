@@ -22,12 +22,18 @@ var _ui: Node
 var _sprite: Sprite3D
 var _target: Node3D
 var _attributes: AttributeHandler
+var _follow_root: Node3D
 
 func _ready() -> void:
  _target = get_parent() as Node3D
  if _target == null:
   push_warning("Nameplate3D has no parent target.")
   return
+ _follow_root = _target.get_node_or_null(^"Visual") as Node3D
+ if _follow_root == null:
+  _follow_root = _target
+ if get_parent() != _follow_root:
+  call_deferred("_reparent_to_follow_root")
 
  # Build a tiny UI in a SubViewport
  _vp = SubViewport.new()
@@ -99,6 +105,8 @@ func _ready() -> void:
   visible = false
 
 func _process(_dt: float) -> void:
+ if _follow_root and not multiplayer.is_server() and is_instance_valid(_follow_root):
+  global_position = _follow_root.global_position + Vector3(0.0, y_offset, 0.0)
  if always_face_camera:
   var vp = get_viewport()
   if vp:
@@ -124,6 +132,15 @@ func _on_health(cur: float, maxv: float) -> void:
 
 func _on_died() -> void:
  visible = false
+
+func _reparent_to_follow_root() -> void:
+ if _follow_root == null:
+  return
+ var cur_parent = get_parent()
+ if cur_parent:
+  cur_parent.remove_child(self)
+ _follow_root.add_child(self)
+ position = Vector3(0.0, y_offset, 0.0)
 
 func _resolve_attribute_handler(n: Node) -> AttributeHandler:
  var cur = n

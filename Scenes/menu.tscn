@@ -1,9 +1,17 @@
-[gd_scene load_steps=5 format=3 uid="uid://cdb1fcfkua84s"]
+[gd_scene load_steps=8 format=3 uid="uid://cdb1fcfkua84s"]
 
 [ext_resource type="PackedScene" uid="uid://b6w80v81p24p3" path="res://Scenes/player_slot.tscn" id="1_1rerr"]
 [ext_resource type="Script" uid="uid://dxgu3agna5jpi" path="res://Scripts/menu_manager.gd" id="1_cayip"]
 [ext_resource type="Script" uid="uid://xq7ylvosm70v" path="res://Scripts/main_menu.gd" id="1_xhh6f"]
 [ext_resource type="Script" uid="uid://dtjt6kqxpvkhc" path="res://Scripts/lobby_menu.gd" id="3_158mb"]
+[ext_resource type="Texture2D" uid="uid://bpgogugd8wlac" path="res://UI BackgroundTextures/LargeTallBox.png" id="4_largetall"]
+[ext_resource type="Texture2D" uid="uid://k0w3hbrpmhes" path="res://UI BackgroundTextures/MediumShortBox.png" id="5_mediumshort"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_menu_panel"]
+texture = ExtResource("4_largetall")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_menu_button"]
+texture = ExtResource("5_mediumshort")
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -28,6 +36,7 @@ offset_right = 209.0
 offset_bottom = 159.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_menu_panel")
 
 [node name="MainMenu" type="Control" parent="CanvasLayer/Panel"]
 layout_mode = 1
@@ -95,6 +104,9 @@ offset_right = 86.5
 offset_bottom = 201.892
 grow_horizontal = 2
 text = "Create Lobby"
+theme_override_styles/normal = SubResource("StyleBoxTexture_menu_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_menu_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_menu_button")
 
 [node name="JoinLobby" type="Button" parent="CanvasLayer/Panel/MainMenu"]
 layout_mode = 1
@@ -109,6 +121,9 @@ offset_bottom = 236.892
 grow_horizontal = 2
 text = "Join Lobby
 "
+theme_override_styles/normal = SubResource("StyleBoxTexture_menu_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_menu_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_menu_button")
 
 [node name="LobbyMenu" type="Control" parent="CanvasLayer/Panel"]
 visible = false
@@ -174,6 +189,9 @@ offset_top = 182.0
 offset_right = 380.0
 offset_bottom = 223.0
 text = "Leave Lobby"
+theme_override_styles/normal = SubResource("StyleBoxTexture_menu_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_menu_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_menu_button")
 
 [node name="StartGame" type="Button" parent="CanvasLayer/Panel/LobbyMenu"]
 layout_mode = 0
@@ -182,6 +200,9 @@ offset_top = 230.0
 offset_right = 384.0
 offset_bottom = 271.0
 text = "Start Game"
+theme_override_styles/normal = SubResource("StyleBoxTexture_menu_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_menu_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_menu_button")
 
 [node name="LobbyUpdateTimer" type="Timer" parent="CanvasLayer/Panel/LobbyMenu"]
 wait_time = 0.1

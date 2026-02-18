@@ -16,6 +16,7 @@ class_name GameUI
 @onready var _character_desc: RichTextLabel = %CharacterDescription
 @onready var _stats_label: RichTextLabel = %CharacterStats
 @onready var _hud_health_bar: ProgressBar = get_node_or_null("Root/HUD/PlayerUI/Panel/VBoxContainer/HealthBar")
+@onready var _hud_mana_bar: ProgressBar = get_node_or_null("Root/HUD/PlayerUI/Panel/VBoxContainer/ManaBar")
 @onready var _hud_action_bar: Control = get_node_or_null("Root/HUD/PlayerUI/ActionBar/HBoxContainer")
 @onready var _ability_library: AbilityLibrary = preload("res://Resources/Abilities/ability_library.tres")
 @onready var _scene_manager: SceneManager = get_node_or_null("/root/Main")
@@ -43,6 +44,7 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
  _refresh_accum += dt
+ _refresh_action_bar_cooldowns()
  if _refresh_accum < 0.2:
   return
  _refresh_accum = 0.0
@@ -117,6 +119,8 @@ func _try_bind_local_pawn() -> void:
  if _bound_attributes:
   if not _bound_attributes.health_changed.is_connected(_on_health_changed):
    _bound_attributes.health_changed.connect(_on_health_changed)
+  if not _bound_attributes.resource_changed.is_connected(_on_resource_changed):
+   _bound_attributes.resource_changed.connect(_on_resource_changed)
 
  _refresh_all()
 
@@ -148,7 +152,10 @@ func _rebuild_slot_grids() -> void:
 
 func _create_slot(container: String, index: int, slot_name: String) -> InventorySlotButton:
  var slot = InventorySlotButton.new()
- slot.custom_minimum_size = Vector2(100, 48)
+ if container == "equipment":
+  slot.custom_minimum_size = Vector2(64, 80)
+ else:
+  slot.custom_minimum_size = Vector2(64, 64)
  slot.configure(container, index, slot_name)
  slot.slot_selected.connect(_on_slot_selected)
  slot.move_requested.connect(_on_move_requested)
@@ -159,6 +166,7 @@ func _refresh_all() -> void:
  _refresh_equipment_grid()
  _refresh_stats_text()
  _refresh_health_bar()
+ _refresh_mana_bar()
  _refresh_action_bar()
  _refresh_descriptions()
 
@@ -173,6 +181,15 @@ func _refresh_inventory_grid() -> void:
    item_id = String(bag[i])
   var item_name = _item_display_name(item_id)
   _bag_slots[i].set_item(item_id, item_name)
+  _bag_slots[i].set_overlay_name(item_name)
+  _bag_slots[i].set_slot_label("", false)
+  _bag_slots[i].tooltip_text = _item_tooltip(item_id, _bag_slots[i].slot_name)
+  var icon: Texture2D = null
+  if item_id != "":
+   var def = _bound_inventory.get_item_def(item_id)
+   if def:
+    icon = def.icon
+  _bag_slots[i].set_icon_texture(icon)
   i += 1
 
 func _refresh_equipment_grid() -> void:
@@ -187,6 +204,15 @@ func _refresh_equipment_grid() -> void:
   var item_id = String(eq.get(slot_name, ""))
   var item_name = _item_display_name(item_id)
   _equip_slots[i].set_item(item_id, item_name)
+  _equip_slots[i].set_overlay_name(item_name)
+  _equip_slots[i].set_slot_label(slot_name, true)
+  _equip_slots[i].tooltip_text = _item_tooltip(item_id, slot_name)
+  var icon: Texture2D = null
+  if item_id != "":
+   var def = _bound_inventory.get_item_def(item_id)
+   if def:
+    icon = def.icon
+  _equip_slots[i].set_icon_texture(icon)
   i += 1
 
 func _refresh_stats_text() -> void:
@@ -260,11 +286,17 @@ func _on_slot_selected(container_type: String, slot_index: int) -> void:
 func _on_move_requested(from_container: String, from_index: int, to_container: String, to_index: int) -> void:
  if _bound_inventory == null:
   return
- if _bound_inventory.move_slot(from_container, from_index, to_container, to_index):
-  if from_container == "bag":
-   _selected_inventory_index = from_index
-  elif from_container == "equipment":
-   _selected_character_index = from_index
+ if multiplayer.is_server():
+  if not _bound_inventory.move_slot(from_container, from_index, to_container, to_index):
+   return
+ else:
+  if not _bound_inventory.move_slot(from_container, from_index, to_container, to_index):
+   return
+  _bound_inventory.server_move_slot.rpc_id(1, from_container, from_index, to_container, to_index)
+ if from_container == "bag":
+  _selected_inventory_index = from_index
+ elif from_container == "equipment":
+  _selected_character_index = from_index
   if to_container == "bag":
    _selected_inventory_index = to_index
   elif to_container == "equipment":
@@ -282,6 +314,9 @@ func _on_health_changed(_cur: float, _maxv: float) -> void:
  _refresh_stats_text()
  _refresh_health_bar()
 
+func _on_resource_changed(_cur: float, _maxv: float) -> void:
+ _refresh_mana_bar()
+
 func _refresh_health_bar() -> void:
  if _hud_health_bar == null or _bound_attributes == null:
   return
@@ -291,6 +326,16 @@ func _refresh_health_bar() -> void:
   return
  _hud_health_bar.max_value = maxv
  _hud_health_bar.value = _bound_attributes.health
+
+func _refresh_mana_bar() -> void:
+ if _hud_mana_bar == null or _bound_attributes == null:
+  return
+ var maxv: float = _bound_attributes._max_resource_total()
+ if maxv <= 0.0:
+  _hud_mana_bar.value = 0.0
+  return
+ _hud_mana_bar.max_value = maxv
+ _hud_mana_bar.value = _bound_attributes.resource
 
 func _bind_action_bar() -> void:
  _action_bar_slots.clear()
@@ -370,6 +415,34 @@ func _refresh_action_bar() -> void:
  if ability_component != null and _bound_inventory != null:
   ability_component.refresh_weapon_primary_from_inventory(_bound_inventory)
 
+func _refresh_action_bar_cooldowns() -> void:
+ if _action_bar_slots.size() == 0:
+  return
+ var ability_component = _get_ability_component()
+ if ability_component == null:
+  var j = 0
+  while j < _action_bar_slots.size():
+   _action_bar_slots[j].set_cooldown_ratio(0.0)
+   j += 1
+  return
+ var i = 0
+ while i < _action_bar_slots.size():
+  var item_id = ""
+  if i < _action_bar_items.size():
+   item_id = String(_action_bar_items[i])
+  var ability_id = ""
+  if item_id != "" and _bound_inventory != null:
+   var def = _bound_inventory.get_item_def(item_id)
+   if def:
+    ability_id = def.ability_id
+  if item_id == "" and i == 4:
+   ability_id = ability_component.get_slot(4)
+  var ratio: float = 0.0
+  if ability_id != "":
+   ratio = ability_component.get_cooldown_ratio(ability_id)
+  _action_bar_slots[i].set_cooldown_ratio(ratio)
+  i += 1
+
 func _on_resume_pressed() -> void:
  menu_visible = false
  _apply_visibility()
@@ -442,6 +515,8 @@ func _ability_tooltip(ability_id: String) -> String:
  var dmg = _ability_damage_summary(def)
  var parts: PackedStringArray = []
  parts.append(def.display_name)
+ if def.element != "":
+  parts.append("Element: " + def.element)
  if dmg != "":
   parts.append(dmg)
  if def.mana_cost > 0.0:
@@ -451,6 +526,60 @@ func _ability_tooltip(ability_id: String) -> String:
  if def.description != "":
   parts.append(def.description)
  return "\n".join(parts)
+
+func _item_tooltip(item_id: String, slot_fallback: String) -> String:
+ if item_id == "":
+  return slot_fallback
+ if _bound_inventory == null:
+  return item_id
+ var def: ItemDef = _bound_inventory.get_item_def(item_id)
+ if def == null:
+  return item_id
+ var parts: PackedStringArray = []
+ var name = def.display_name
+ if name == "":
+  name = item_id
+ parts.append(name)
+
+ var is_ability: bool = def.item_kind == "ability" or def.ability_id != ""
+ var is_equipment: bool = def.equip_slot != "" or def.item_kind == "weapon" or def.item_kind == "armor"
+ if is_ability:
+  parts.append("Type: Ability")
+  var ad = _ability_library_get(def.ability_id)
+  if ad and ad.element != "":
+   parts.append("Element: " + ad.element)
+ elif is_equipment:
+  parts.append("Type: Equipment")
+  if def.equip_slot != "":
+   parts.append("Slot: " + def.equip_slot)
+  var bonus = _format_stat_bonuses(def)
+  if bonus != "":
+   parts.append("Bonuses: " + bonus)
+ else:
+  parts.append("Type: Item")
+
+ var desc = def.description
+ if desc == "" and is_ability:
+  var ad2 = _ability_library_get(def.ability_id)
+  if ad2 and ad2.description != "":
+   desc = ad2.description
+ if desc != "":
+  parts.append(desc)
+ return "\n".join(parts)
+
+func _format_stat_bonuses(def: ItemDef) -> String:
+ if def == null:
+  return ""
+ var parts: PackedStringArray = []
+ for k in def.stat_add.keys():
+  var v = float(def.stat_add[k])
+  if v != 0.0:
+   parts.append("%s%.0f %s" % ["+" if v > 0.0 else "", v, String(k)])
+ for k in def.stat_mul.keys():
+  var v = float(def.stat_mul[k])
+  if v != 0.0:
+   parts.append("%s%.0f%% %s" % ["+" if v > 0.0 else "", v * 100.0, String(k)])
+ return ", ".join(parts)
 
 func _ability_library_get(ability_id: String) -> AbilityDef:
  if _ability_library == null:

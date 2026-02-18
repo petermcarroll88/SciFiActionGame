@@ -95,6 +95,11 @@ func get_equipment_slots() -> Dictionary:
 func get_item_def(item_id: String) -> ItemDef:
  return _get_def(item_id)
 
+func clear_equipment() -> void:
+ for slot_name in equip_slot_names:
+  _equip_slots[String(slot_name)] = ""
+ _after_inventory_changed()
+
 func move_slot(from_container: String, from_index: int, to_container: String, to_index: int) -> bool:
  var from_item = _get_slot_item(from_container, from_index)
  if from_item == "":
@@ -110,6 +115,19 @@ func move_slot(from_container: String, from_index: int, to_container: String, to
  _set_slot_item(to_container, to_index, from_item)
  _after_inventory_changed()
  return true
+
+@rpc("any_peer", "reliable")
+func server_move_slot(from_container: String, from_index: int, to_container: String, to_index: int) -> void:
+ if not multiplayer.is_server():
+  return
+ var owner_id: int = 0
+ var pawn = get_parent()
+ if pawn and pawn.has_meta("owner_peer_id"):
+  owner_id = int(pawn.get_meta("owner_peer_id"))
+ var sender_id: int = multiplayer.get_remote_sender_id()
+ if owner_id != 0 and sender_id != owner_id:
+  return
+ move_slot(from_container, from_index, to_container, to_index)
 
 func to_dict() -> Dictionary:
  return {
