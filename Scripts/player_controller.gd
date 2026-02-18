@@ -74,6 +74,9 @@ var _printed_px_debug := false
 var _cam_follow_pos: Vector3 = Vector3.ZERO
 var _cam_follow_initialized: bool = false
 
+const PRIMARY_FIRE_ACTION: StringName = &"Ability1"
+const PRIMARY_EQUIP_SLOT: String = "Weapon"
+
 # Setup: camera, projection, pose
 func _ready() -> void:
  set_as_top_level(true)
@@ -99,7 +102,9 @@ func _ready() -> void:
 
 # Input: firing, zoom, lock toggle, right-click move (RPC + prediction helper)
 func _unhandled_input(event: InputEvent) -> void:
- if event.is_action_pressed("Ability1"):
+ if event.is_action_pressed(PRIMARY_FIRE_ACTION):
+  if not _can_cast_primary_fire():
+   return
   var aim := _raycast_ground()
   if aim == Vector3.ZERO or _target == null:
    return
@@ -152,6 +157,21 @@ func _unhandled_input(event: InputEvent) -> void:
     return
    print("CLIENT ", multiplayer.get_unique_id(), " request_move target=", tgt)
    _send_move_request_and_predict(tgt)
+
+func _can_cast_primary_fire() -> bool:
+ if _target == null:
+  return false
+ var inventory := _target.get_node_or_null(^"Inventory")
+ if not (inventory is InventoryComponent):
+  return false
+ var equipped: Dictionary = inventory.get_equipment_slots()
+ var weapon_id := String(equipped.get(PRIMARY_EQUIP_SLOT, ""))
+ if weapon_id == "":
+  return false
+ var def := inventory.get_item_def(weapon_id)
+ if def == null:
+  return false
+ return String(def.primary_ability_id) != ""
 
 # Public: set the pawn this camera should follow
 func set_follow_target(pawn_path: NodePath) -> void:

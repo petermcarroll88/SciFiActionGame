@@ -13,8 +13,20 @@ class_name GameUI
 @onready var _inventory_desc: RichTextLabel = %InventoryDescription
 @onready var _character_desc: RichTextLabel = %CharacterDescription
 @onready var _stats_label: RichTextLabel = %CharacterStats
+@onready var _ability_buttons: Array = [
+ get_node_or_null(^"Root/HUD/PlayerUI/ActionBar/HBoxContainer/Ability1"),
+ get_node_or_null(^"Root/HUD/PlayerUI/ActionBar/HBoxContainer/Ability2"),
+ get_node_or_null(^"Root/HUD/PlayerUI/ActionBar/HBoxContainer/Ability3"),
+ get_node_or_null(^"Root/HUD/PlayerUI/ActionBar/HBoxContainer/Ability4"),
+ get_node_or_null(^"Root/HUD/PlayerUI/ActionBar/HBoxContainer/Ability5")
+]
 @onready var _scene_manager: SceneManager = get_node_or_null("/root/Main")
 @onready var _save_manager: SaveManager = get_node_or_null("/root/Main/SaveManager")
+
+const PRIMARY_SLOT_INDEX: int = 4
+const PRIMARY_EQUIP_SLOT: String = "Weapon"
+const DEFAULT_PRIMARY_LABEL: String = "Primary"
+const NO_PRIMARY_LABEL: String = "No Primary"
 
 var _bound_pawn: Node
 var _bound_inventory: InventoryComponent
@@ -30,8 +42,20 @@ var _refresh_accum: float = 0.0
 
 func _ready() -> void:
  _apply_visibility()
+ _initialize_actionbar()
  _try_bind_local_pawn()
  _refresh_all()
+
+func _initialize_actionbar() -> void:
+ var i := 0
+ while i < _ability_buttons.size():
+  var btn := _ability_buttons[i]
+  if btn == null:
+   i += 1
+   continue
+  btn.text = str(i + 1)
+  btn.disabled = true
+  i += 1
 
 func _process(dt: float) -> void:
  _refresh_accum += dt
@@ -151,6 +175,46 @@ func _refresh_all() -> void:
  _refresh_equipment_grid()
  _refresh_stats_text()
  _refresh_descriptions()
+ _refresh_primary_hotbar_slot()
+
+func _refresh_primary_hotbar_slot() -> void:
+ if PRIMARY_SLOT_INDEX < 0 or PRIMARY_SLOT_INDEX >= _ability_buttons.size():
+  return
+ var btn := _ability_buttons[PRIMARY_SLOT_INDEX]
+ if btn == null:
+  return
+ var primary := _current_primary_from_weapon()
+ if primary.is_empty():
+  btn.text = NO_PRIMARY_LABEL
+  btn.tooltip_text = "Equip a weapon to assign a primary fire ability."
+  btn.disabled = true
+  return
+ var ability_label := String(primary.get("label", DEFAULT_PRIMARY_LABEL))
+ var ability_id := String(primary.get("ability_id", ""))
+ btn.text = ability_label
+ btn.tooltip_text = "Ability: %s\nInput: Left Mouse / Ability1" % ability_id
+ btn.disabled = false
+
+func _current_primary_from_weapon() -> Dictionary:
+ if _bound_inventory == null:
+  return {}
+ var equipped: Dictionary = _bound_inventory.get_equipment_slots()
+ var weapon_id := String(equipped.get(PRIMARY_EQUIP_SLOT, ""))
+ if weapon_id == "":
+  return {}
+ var def := _bound_inventory.get_item_def(weapon_id)
+ if def == null:
+  return {}
+ var ability_id := String(def.primary_ability_id)
+ if ability_id == "":
+  return {}
+ var ability_label := String(def.primary_ability_label)
+ if ability_label == "":
+  ability_label = DEFAULT_PRIMARY_LABEL
+ return {
+  "ability_id": ability_id,
+  "label": ability_label
+ }
 
 func _refresh_inventory_grid() -> void:
  if _bound_inventory == null:
