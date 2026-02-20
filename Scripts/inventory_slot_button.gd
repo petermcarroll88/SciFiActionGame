@@ -13,7 +13,8 @@ var _bg_style: StyleBoxTexture
 var _name_label: Label
 var _slot_label: Label
 
-const SLOT_BG: Texture2D = preload("res://UI BackgroundTextures/MediumSquareBox.png")
+const SLOT_BG_BAG: Texture2D = preload("res://UI BackgroundTextures/SingleActionbarButton.png")
+const SLOT_BG_EQUIPMENT: Texture2D = preload("res://UI BackgroundTextures/MediumShortBox.png")
 
 func _ready() -> void:
  pressed.connect(_on_pressed)
@@ -24,6 +25,7 @@ func configure(container: String, index: int, p_slot_name: String) -> void:
  container_type = container
  slot_index = index
  slot_name = p_slot_name
+ _apply_bg_style()
  _refresh_label()
 
 func set_item(p_item_id: String, p_item_display_name: String) -> void:
@@ -59,7 +61,10 @@ func _refresh_label() -> void:
 func _apply_bg_style() -> void:
  if _bg_style == null:
   _bg_style = StyleBoxTexture.new()
-  _bg_style.texture = SLOT_BG
+ if container_type == "equipment":
+  _bg_style.texture = SLOT_BG_EQUIPMENT
+ else:
+  _bg_style.texture = SLOT_BG_BAG
  add_theme_stylebox_override("normal", _bg_style)
  add_theme_stylebox_override("hover", _bg_style)
  add_theme_stylebox_override("pressed", _bg_style)

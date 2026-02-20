@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemDef" load_steps=3 format=3 uid="uid://cjphq35ge87a"]
 
 [ext_resource type="Script" uid="uid://cltgjvgccoryw" path="res://Scripts/item_def.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://c8i3xwslybo4k" path="res://Resources/Abilities/icons/cryo_drone_orb.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://be6g508bq0dt8" path="res://UI BackgroundTextures/CryoDroneTake1.3.png" id="2"]
 
 [resource]
 script = ExtResource("1")

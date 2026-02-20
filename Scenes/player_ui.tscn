@@ -1,8 +1,6 @@
-[gd_scene load_steps=12 format=3 uid="uid://btk8o0xq4wfij"]
+[gd_scene load_steps=8 format=3 uid="uid://btk8o0xq4wfij"]
 
 [ext_resource type="Texture2D" uid="uid://c2upu35eeeouo" path="res://UI BackgroundTextures/PlayerStatBlockFlipped.png" id="1_qipxh"]
-[ext_resource type="Texture2D" uid="uid://dcgqvsr1rble2" path="res://UI BackgroundTextures/MediumSquareBox.png" id="2_46yqn"]
-[ext_resource type="Texture2D" uid="uid://ckxvn80bc8out" path="res://UI BackgroundTextures/ActionBar5Buttons.png" id="3_vi3dy"]
 [ext_resource type="Script" uid="uid://ca7b1qn6y25ie" path="res://Scripts/action_bar_slot_button.gd" id="4_actionbar"]
 [ext_resource type="Texture2D" uid="uid://bwist16vycuxj" path="res://UI BackgroundTextures/SingleActionbarButton.png" id="5_singleaction"]
 
@@ -12,12 +10,6 @@ texture = ExtResource("1_qipxh")
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_qipxh"]
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_46yqn"]
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_jbpjp"]
-texture = ExtResource("2_46yqn")
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_uflt7"]
-texture = ExtResource("3_vi3dy")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_action_button"]
 texture = ExtResource("5_singleaction")
@@ -79,20 +71,6 @@ custom_minimum_size = Vector2(16.635, 0)
 layout_mode = 2
 size_flags_vertical = 1
 
-[node name="PartyProfiles" type="Panel" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_top = 0.335
-anchor_right = 0.187
-anchor_bottom = 0.79
-offset_left = 8.0
-offset_top = -241.2
-offset_right = -74.36
-offset_bottom = -271.8
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_jbpjp")
-
 [node name="ActionBar" type="Panel" parent="."]
 layout_mode = 1
 anchors_preset = 7
@@ -107,7 +85,6 @@ offset_bottom = -49.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_uflt7")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ActionBar"]
 layout_mode = 0

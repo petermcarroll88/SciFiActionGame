@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c1qg05nd6ks5x" path="res://Scripts/abilities/ability_def.gd" id="1"]
 [ext_resource type="Script" uid="uid://d2dgpxmhnbwmf" path="res://Scripts/abilities/ability_effect.gd" id="2"]
-[ext_resource type="Texture2D" uid="uid://cp0oomm3xmeb8" path="res://Resources/Abilities/icons/rifle_primary.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://fuuw5l0h51ih" path="res://UI BackgroundTextures/RifleTake2.5.png" id="3"]
 [ext_resource type="PackedScene" uid="uid://2yni4xwfbt7" path="res://Scenes/abilities/vfx/ability_sphere.tscn" id="4"]
 
 [sub_resource type="Resource" id="Resource_1"]

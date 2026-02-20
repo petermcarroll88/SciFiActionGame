@@ -10,6 +10,8 @@ class_name GameUI
 @onready var _inventory_panel: Control = %InventoryPanel
 @onready var _character_panel: Control = %CharacterPanel
 @onready var _menu_panel: Control = %MenuPanel
+@onready var _inventory_margin: MarginContainer = get_node_or_null("Root/InventoryPanel/InventoryMargin")
+@onready var _character_margin: MarginContainer = get_node_or_null("Root/CharacterPanel/CharacterMargin")
 @onready var _inventory_grid: GridContainer = %InventoryGrid
 @onready var _character_grid: GridContainer = %CharacterGrid
 @onready var _inventory_desc: RichTextLabel = %InventoryDescription
@@ -36,8 +38,17 @@ var _refresh_accum: float = 0.0
 var _action_bar_slots: Array[ActionBarSlotButton] = []
 var _action_bar_items: PackedStringArray = PackedStringArray(["", "", "", "", ""])
 
+const LARGE_TALL_TOP_PADDING_RATIO: float = 0.2
+const LARGE_TALL_SIDE_MARGIN: int = 10
+const LARGE_TALL_BOTTOM_MARGIN: int = 10
+
 func _ready() -> void:
  _apply_visibility()
+ _apply_large_tall_padding()
+ if _inventory_panel:
+  _inventory_panel.resized.connect(_apply_large_tall_padding)
+ if _character_panel:
+  _character_panel.resized.connect(_apply_large_tall_padding)
  _bind_action_bar()
  _try_bind_local_pawn()
  _refresh_all()
@@ -96,6 +107,19 @@ func _apply_visibility() -> void:
   Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
  else:
   Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+
+func _apply_large_tall_padding() -> void:
+ _apply_panel_padding(_inventory_panel, _inventory_margin)
+ _apply_panel_padding(_character_panel, _character_margin)
+
+func _apply_panel_padding(panel: Control, margin: MarginContainer) -> void:
+ if panel == null or margin == null:
+  return
+ var top_padding = int(round(panel.size.y * LARGE_TALL_TOP_PADDING_RATIO))
+ margin.add_theme_constant_override("margin_left", LARGE_TALL_SIDE_MARGIN)
+ margin.add_theme_constant_override("margin_top", top_padding)
+ margin.add_theme_constant_override("margin_right", LARGE_TALL_SIDE_MARGIN)
+ margin.add_theme_constant_override("margin_bottom", LARGE_TALL_BOTTOM_MARGIN)
 
 func _try_bind_local_pawn() -> void:
  var pawn = _find_local_pawn()
